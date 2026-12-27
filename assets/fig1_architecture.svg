@@ -1,0 +1,109 @@
+<svg viewBox="0 0 660 375" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b22222"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6a1b9a"/>
+    </marker>
+  </defs>
+
+  <!-- Left Stack Background (Tyrannical CEO Encoder) -->
+  <rect x="64" y="66" width="214" height="218" rx="11" fill="#f5f6f8" stroke="#888888" stroke-width="1.1"/>
+  <text x="171" y="81" text-anchor="middle" font-size="9.4" font-weight="bold" fill="#444444" font-family="Times New Roman, Liberation Serif, serif">Tyrannical Voice CEO Stack</text>
+
+  <!-- Right Stack Background (Zerg Execution Decoder) -->
+  <rect x="332" y="66" width="224" height="218" rx="11" fill="#f5f6f8" stroke="#888888" stroke-width="1.1"/>
+  <text x="444" y="81" text-anchor="middle" font-size="9.4" font-weight="bold" fill="#444444" font-family="Times New Roman, Liberation Serif, serif">Multi-Head Zerg Execution Stack</text>
+
+  <!-- h = 128x notation (Parody of Nx in Vaswani et al.) -->
+  <text x="564" y="180" font-size="11.5" font-weight="bold" font-style="italic" fill="#1f4e79" font-family="Times New Roman, serif">h = 128&#x00D7;</text>
+  <text x="564" y="194" font-size="8" fill="#555555" font-family="Times New Roman, serif">Parallel Agents</text>
+
+  <!-- LEFT STACK BLOCKS -->
+  <rect x="87" y="325" width="168" height="36" rx="5" fill="#fff2cc" stroke="#b59410" stroke-width="1.0"/>
+  <text x="171" y="340" text-anchor="middle" font-size="9.1" font-weight="bold" font-family="Times New Roman, serif">Voice Rage-Prompt (&gt;110 dB)</text>
+  <text x="171" y="353" text-anchor="middle" font-size="7.9" fill="#444444" font-family="Times New Roman, serif">+ Chat Backseating Noise</text>
+
+  <!-- Positional Encoding parody: Webcam Somersault Mocap -->
+  <circle cx="171" cy="303" r="8.5" fill="#ffffff" stroke="#222222" stroke-width="1.1"/>
+  <line x1="166" y1="303" x2="176" y2="303" stroke="#222222" stroke-width="1.1"/>
+  <line x1="171" y1="298" x2="171" y2="308" stroke="#222222" stroke-width="1.1"/>
+
+  <rect x="5" y="286" width="136" height="34" rx="5" fill="#e2efda" stroke="#548235" stroke-width="1.0"/>
+  <text x="73" y="300" text-anchor="middle" font-size="8.4" font-weight="bold" font-family="Times New Roman, serif">Webcam Somersault</text>
+  <text x="73" y="313" text-anchor="middle" font-size="7.6" fill="#2e5619" font-family="Times New Roman, serif">Physical Motion Encoding</text>
+  <line x1="141" y1="303" x2="161" y2="303" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <line x1="171" y1="325" x2="171" y2="313" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="171" y1="294" x2="171" y2="271" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <rect x="83" y="232" width="176" height="38" rx="5" fill="#fce4d6" stroke="#c55a11" stroke-width="1.1"/>
+  <text x="171" y="248" text-anchor="middle" font-size="9.1" font-weight="bold" font-family="Times New Roman, serif">Scaled Rage-Prompt Attention</text>
+  <text x="171" y="261" text-anchor="middle" font-size="7.9" fill="#555555" font-family="Times New Roman, serif">d_brain = 0 · Peak Mic Clipping</text>
+
+  <line x1="171" y1="232" x2="171" y2="207" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <rect x="83" y="166" width="176" height="40" rx="5" fill="#fff2cc" stroke="#b59410" stroke-width="1.1"/>
+  <text x="171" y="182" text-anchor="middle" font-size="9.0" font-weight="bold" font-family="Times New Roman, serif">Digital Sweatshop Boardroom</text>
+  <text x="171" y="196" text-anchor="middle" font-size="7.6" fill="#444444" font-family="Times New Roman, serif">Gameplay | Map | SFX | Debug Depts.</text>
+
+  <line x1="171" y1="166" x2="171" y2="142" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <rect x="83" y="96" width="176" height="45" rx="5" fill="#f8d7da" stroke="#b22222" stroke-width="1.1"/>
+  <text x="171" y="110" text-anchor="middle" font-size="8.6" font-weight="bold" fill="#8b0000" font-family="Times New Roman, serif">Accountant Rejection Gate</text>
+  <text x="171" y="122" text-anchor="middle" font-size="7.5" fill="#550000" font-family="Times New Roman, serif">If Pocket-Watching: Fire Claude</text>
+  <text x="171" y="134" text-anchor="middle" font-size="7.5" fill="#550000" font-family="Times New Roman, serif">Train Replacement &#x2192; Codex / Astra</text>
+
+  <!-- Cross-Attention Arrow -->
+  <path d="M 259 118 L 298 118 L 298 248 L 348 248" fill="none" stroke="#222222" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="268" y="169" width="60" height="17" rx="3" fill="#ffffff" stroke="#b22222" stroke-width="0.7"/>
+  <text x="298" y="180.5" text-anchor="middle" font-size="7.2" font-weight="bold" fill="#b22222" font-family="Consolas, monospace">&lt;ZERG_IT&gt;</text>
+
+  <!-- RIGHT STACK BLOCKS -->
+  <rect x="354" y="325" width="180" height="36" rx="5" fill="#e9ecef" stroke="#555555" stroke-width="1.0"/>
+  <text x="444" y="340" text-anchor="middle" font-size="8.9" font-weight="bold" font-family="Times New Roman, serif">Steam Demo / Local Repo</text>
+  <text x="444" y="353" text-anchor="middle" font-size="7.8" fill="#444444" font-family="Times New Roman, serif">(e.g., Basement to the Sky)</text>
+  <line x1="444" y1="325" x2="444" y2="271" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <rect x="350" y="226" width="188" height="44" rx="5" fill="#d9e2f3" stroke="#2f5597" stroke-width="1.15"/>
+  <text x="444" y="242" text-anchor="middle" font-size="9.4" font-weight="bold" fill="#17365d" font-family="Times New Roman, serif">Multi-Head Zerg Swarm</text>
+  <text x="444" y="255" text-anchor="middle" font-size="7.9" fill="#2f5597" font-family="Times New Roman, serif">50–128 Sub-Agents · O(h&#x00B2;&#x00B7;L) Burn</text>
+
+  <line x1="444" y1="226" x2="444" y2="203" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <rect x="350" y="164" width="188" height="38" rx="5" fill="#fce4d6" stroke="#c55a11" stroke-width="1.0"/>
+  <text x="444" y="179" text-anchor="middle" font-size="8.9" font-weight="bold" font-family="Times New Roman, serif">Concurrent Overwrite &amp; ForceMerge</text>
+  <text x="444" y="192" text-anchor="middle" font-size="7.8" fill="#555555" font-family="Times New Roman, serif">Bypass Git · Directory Meltdown</text>
+
+  <line x1="444" y1="164" x2="444" y2="140" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <rect x="350" y="96" width="188" height="43" rx="5" fill="#e2efda" stroke="#548235" stroke-width="1.1"/>
+  <text x="444" y="112" text-anchor="middle" font-size="9.1" font-weight="bold" font-family="Times New Roman, serif">Roblox / Unreal Engine 5 Build</text>
+  <text x="444" y="126" text-anchor="middle" font-size="7.8" fill="#2e5619" font-family="Times New Roman, serif">Zero-Hand-Coded Cross-Engine Compile</text>
+
+  <!-- Tibo Token Injection Scheduler -->
+  <rect x="562" y="227" width="93" height="62" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.1"/>
+  <text x="608.5" y="242" text-anchor="middle" font-size="8.4" font-weight="bold" fill="#4a148c" font-family="Times New Roman, serif">Tibo Scheduler</text>
+  <text x="608.5" y="254" text-anchor="middle" font-size="7.4" fill="#4a148c" font-family="Times New Roman, serif">Token Alerted!</text>
+  <text x="608.5" y="266" text-anchor="middle" font-size="7.3" fill="#4a148c" font-family="Times New Roman, serif">Refill &#x2192; $100k</text>
+  <text x="608.5" y="278" text-anchor="middle" font-size="7.3" fill="#4a148c" font-family="Times New Roman, serif">Maxed Out!</text>
+  <line x1="562" y1="252" x2="540" y2="252" stroke="#6a1b9a" stroke-width="1.2" marker-end="url(#arr-purple)"/>
+
+  <!-- Top Output Split -->
+  <line x1="444" y1="96" x2="444" y2="54" stroke="#222222" stroke-width="1.2"/>
+  <line x1="360" y1="54" x2="536" y2="54" stroke="#222222" stroke-width="1.2"/>
+  <line x1="360" y1="54" x2="360" y2="41" stroke="#222222" stroke-width="1.2" marker-end="url(#arr)"/>
+  <line x1="536" y1="54" x2="536" y2="41" stroke="#b22222" stroke-width="1.2" marker-end="url(#arr-red)"/>
+
+  <rect x="272" y="6" width="176" height="34" rx="5" fill="#d9ead3" stroke="#38761d" stroke-width="1.1"/>
+  <text x="360" y="20" text-anchor="middle" font-size="8.7" font-weight="bold" fill="#1e4620" font-family="Times New Roman, serif">Playable Slop Prototype (15–20m)</text>
+  <text x="360" y="33" text-anchor="middle" font-size="7.6" fill="#2e5619" font-family="Times New Roman, serif">Bottleworks / Rot Run / UE5</text>
+
+  <rect x="458" y="6" width="172" height="34" rx="5" fill="#f4cccc" stroke="#990000" stroke-width="1.1"/>
+  <text x="544" y="20" text-anchor="middle" font-size="8.7" font-weight="bold" fill="#7f0000" font-family="Times New Roman, serif">PC BSOD + Water Evaporated</text>
+  <text x="544" y="33" text-anchor="middle" font-size="7.6" fill="#7f0000" font-family="Times New Roman, serif">Meltdown &amp; $RAGEPROMPT Spillover</text>
+</svg>

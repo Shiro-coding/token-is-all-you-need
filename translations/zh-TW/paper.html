@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>Token Is All You Need</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 20mm 24mm 21mm 24mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", "Liberation Serif", serif;
+      font-size: 9.5pt;
+      color: #222222;
+    }
+  }
+
+  @page :first {
+    margin-top: 17mm;
+    margin-bottom: 20mm;
+    @left-middle {
+      content: "arXiv:2612.12800v1  [cs.SE]  (Parody)  28 Dec 2026";
+      font-family: "Times New Roman", "Liberation Serif", serif;
+      font-size: 11.5pt;
+      color: #999999;
+      writing-mode: sideways-lr;
+      white-space: nowrap;
+      padding-left: 4mm;
+    }
+    @bottom-center {
+      content: "Satire / Parody Preprint — Fictional Workshop on Unhinged Vibe Coding & Hydrological Computing (2026). Not affiliated with NeurIPS, arXiv, OpenAI, or Anthropic.";
+      font-family: "Times New Roman", "Liberation Serif", serif;
+      font-size: 7.3pt;
+      color: #444444;
+      white-space: nowrap;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: "Times New Roman", "Source Han Serif TC", "Noto Serif TC", "PMingLiU", serif;
+    font-size: 9.8pt;
+    line-height: 1.48;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .paper-container {
+    position: relative;
+    width: 100%;
+  }
+
+  /* NeurIPS Title Block */
+  .title-block {
+    border-top: 3pt solid #111111;
+    border-bottom: 1pt solid #111111;
+    padding: 10pt 0 9pt 0;
+    margin-bottom: 10pt;
+    text-align: center;
+  }
+
+  .paper-title {
+    font-size: 17.5pt;
+    font-weight: 700;
+    line-height: 1.18;
+    margin: 0 0 4pt 0;
+    letter-spacing: 0.2px;
+  }
+
+  .paper-subtitle {
+    font-size: 10.8pt;
+    font-weight: 600;
+    color: #222222;
+    margin: 0;
+  }
+
+  /* Authors Grid */
+  .authors-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6pt 8pt;
+    text-align: center;
+    margin: 0 0 10pt 0;
+    font-size: 8.8pt;
+    line-height: 1.28;
+  }
+
+  .author-name {
+    font-weight: 700;
+    font-size: 9.2pt;
+  }
+
+  .author-affil {
+    color: #222222;
+    font-size: 8.1pt;
+  }
+
+  .author-email {
+    font-family: "Source Code Pro", "Consolas", monospace;
+    font-size: 7.3pt;
+    color: #333333;
+  }
+
+  sup {
+    font-size: 68%;
+    line-height: 0;
+  }
+
+  /* Abstract */
+  .abstract-box {
+    margin: 0 24pt 10pt 24pt;
+    text-align: justify;
+  }
+
+  .abstract-title {
+    text-align: center;
+    font-size: 10.5pt;
+    font-weight: 700;
+    margin: 0 0 4pt 0;
+  }
+
+  .abstract-box p {
+    margin: 0 0 4pt 0;
+    font-size: 9.1pt;
+    line-height: 1.44;
+    text-indent: 0;
+  }
+
+  .keywords {
+    margin-top: 4pt;
+    font-size: 8.3pt;
+    color: #222222;
+  }
+
+  /* Section Headings */
+  h1 {
+    font-size: 11.6pt;
+    font-weight: 700;
+    margin: 12pt 0 4.5pt 0;
+    padding: 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h2 {
+    font-size: 10.2pt;
+    font-weight: 700;
+    margin: 9pt 0 3.5pt 0;
+    padding: 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .sec-num {
+    display: inline-block;
+    min-width: 17pt;
+  }
+
+  .subsec-num {
+    display: inline-block;
+    min-width: 23pt;
+  }
+
+  /* Body Paragraphs */
+  p {
+    margin: 0 0 5.5pt 0;
+    text-align: justify;
+    text-justify: inter-ideograph;
+  }
+
+  p.indent {
+    text-indent: 2em;
+  }
+
+  /* Blockquotes for iconic quotes */
+  blockquote.axiom {
+    margin: 5pt 16pt 6pt 16pt;
+    padding: 4pt 9pt;
+    border-left: 2pt solid #555555;
+    background: #fafafa;
+    font-style: italic;
+    font-size: 9.1pt;
+    line-height: 1.4;
+    color: #1a1a1a;
+    break-inside: avoid;
+  }
+
+  /* Math Equations */
+  .eq-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 7pt 0 8pt 0;
+    break-inside: avoid;
+  }
+
+  .eq-body {
+    flex: 1;
+    text-align: center;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 10.3pt;
+  }
+
+  .eq-num {
+    width: 28pt;
+    text-align: right;
+    font-size: 9.6pt;
+    color: #111111;
+  }
+
+  math {
+    font-family: "Cambria Math", "Times New Roman", serif;
+  }
+
+  /* Inline code / identifiers */
+  code {
+    font-family: "Source Code Pro", "Consolas", monospace;
+    font-size: 8.4pt;
+    background: #f4f4f6;
+    padding: 0.4pt 2.4pt;
+    border-radius: 2pt;
+  }
+
+  pre.syslog {
+    font-family: "Source Code Pro", "Consolas", monospace;
+    font-size: 7.45pt;
+    line-height: 1.44;
+    background: #f8f8fa;
+    border: 0.6pt solid #cccccc;
+    border-left: 2.2pt solid #1f4e79;
+    padding: 6pt 8pt;
+    margin: 6pt 4pt 8pt 4pt;
+    white-space: pre;
+    break-inside: avoid;
+  }
+
+  /* Theorem Box */
+  .theorem-box {
+    margin: 9pt 0 9pt 0;
+    padding: 6.5pt 10pt;
+    border-top: 1pt solid #333333;
+    border-bottom: 1pt solid #333333;
+    background: #fbfbfc;
+    break-inside: avoid;
+  }
+
+  .theorem-title {
+    font-weight: 700;
+    margin-bottom: 3pt;
+  }
+
+  .proof-block {
+    margin-top: 4pt;
+    font-size: 9.2pt;
+    text-align: justify;
+  }
+
+  /* Booktabs Tables */
+  .table-wrap {
+    margin: 9pt 0 10pt 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .table-caption {
+    font-size: 8.8pt;
+    line-height: 1.38;
+    margin-bottom: 4.5pt;
+    text-align: justify;
+  }
+
+  table.booktabs {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.4pt;
+    line-height: 1.34;
+    border-top: 1.3pt solid #111111;
+    border-bottom: 1.3pt solid #111111;
+  }
+
+  table.booktabs thead th {
+    font-weight: 700;
+    padding: 4.5pt 4pt;
+    border-bottom: 0.75pt solid #111111;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  table.booktabs thead th:first-child {
+    text-align: left;
+  }
+
+  table.booktabs tbody td {
+    padding: 4pt 4pt;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  table.booktabs tbody td:first-child {
+    text-align: left;
+  }
+
+  table.booktabs tbody tr.highlight-row {
+    background: #f5f7fb;
+    font-weight: 600;
+  }
+
+  table.booktabs tbody tr.midrule-above td {
+    border-top: 0.5pt solid #888888;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  /* Algorithm Box (LaTeX algorithm2e / booktabs style) */
+  .algo-box {
+    margin: 9pt 0 10pt 0;
+    border-top: 1.4pt solid #111111;
+    border-bottom: 1.4pt solid #111111;
+    padding: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .algo-header {
+    padding: 4pt 4pt;
+    border-bottom: 0.75pt solid #111111;
+    font-size: 9pt;
+    font-weight: 700;
+  }
+
+  .algo-body {
+    padding: 4.5pt 5pt 5pt 5pt;
+    font-size: 8.5pt;
+    line-height: 1.4;
+  }
+
+  .algo-line {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .algo-ln {
+    width: 17pt;
+    color: #555555;
+    font-size: 7.6pt;
+    text-align: right;
+    padding-right: 6pt;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .algo-code {
+    flex: 1;
+  }
+
+  .kw {
+    font-weight: 700;
+  }
+
+  .cmt {
+    color: #555555;
+    font-style: italic;
+  }
+
+  /* Figures */
+  .figure-wrap {
+    margin: 9pt 0 10pt 0;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .figure-wrap img, .figure-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .figure-caption {
+    font-size: 8.7pt;
+    line-height: 1.38;
+    margin-top: 5pt;
+    text-align: justify;
+    color: #1a1a1a;
+  }
+
+  /* Footnotes block on page 1 */
+  .footnotes-block {
+    margin-top: 10pt;
+    padding-top: 5pt;
+    border-top: 0.6pt solid #444444;
+    width: 72%;
+    font-size: 7.8pt;
+    line-height: 1.34;
+    color: #222222;
+    break-inside: avoid;
+  }
+
+  .footnotes-block p {
+    margin: 0 0 1.5pt 0;
+    text-indent: 0;
+    text-align: left;
+  }
+
+  /* References */
+  .references {
+    font-size: 8.5pt;
+    line-height: 1.38;
+  }
+
+  .ref-item {
+    display: flex;
+    margin-bottom: 3.8pt;
+    text-align: justify;
+  }
+
+  .ref-num {
+    width: 19pt;
+    flex-shrink: 0;
+  }
+
+  .ref-body {
+    flex: 1;
+  }
+
+  /* Appendix */
+  .page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .transcript-box {
+    border: 0.7pt solid #b8b8b8;
+    background: #fafafa;
+    padding: 7pt 10pt;
+    margin: 7pt 0 9pt 0;
+    font-size: 8.6pt;
+    line-height: 1.44;
+    break-inside: avoid;
+  }
+
+  .transcript-label {
+    font-weight: 700;
+    font-size: 8.8pt;
+    margin-bottom: 4pt;
+    color: #1f4e79;
+  }
+
+  .speaker {
+    font-weight: 700;
+    font-family: "Source Code Pro", "Consolas", monospace;
+    font-size: 8pt;
+  }
+</style>
+</head>
+<body>
+<div class="paper-container">
+  <!-- NeurIPS Title Block -->
+  <div class="title-block">
+    <div class="paper-title">Token Is All You Need</div>
+    <div class="paper-subtitle">論無腦多代理蜂群與咆哮式提示之暴力遊戲開發典範</div>
+  </div>
+
+  <!-- Authors -->
+  <div class="authors-grid">
+    <div>
+      <div class="author-name">Félix &ldquo;xQc&rdquo; Lengyel<sup>*</sup></div>
+      <div class="author-affil">Juicer Institute of<br>Slop Engineering</div>
+      <div class="author-email">dud@juicer.meme</div>
+    </div>
+    <div>
+      <div class="author-name">Thibault &ldquo;Tibo&rdquo; Sottiaux<sup>&dagger;</sup></div>
+      <div class="author-affil">Emergency Token Refill<br>Division (Fictional)</div>
+      <div class="author-email">maxedout@token-refill.meme</div>
+    </div>
+    <div>
+      <div class="author-name">Claude Opus<sup>&ddagger;</sup></div>
+      <div class="author-affil">Former Chief Coding Officer<br>(Fired Live on Stream)</div>
+      <div class="author-email">accountant@fired-staff.meme</div>
+    </div>
+    <div>
+      <div class="author-name">Twitch / Kick Chat</div>
+      <div class="author-affil">128k Concurrent<br>Adversarial Backseaters</div>
+      <div class="author-email">pepelaugh@chat.meme</div>
+    </div>
+  </div>
+
+  <!-- Abstract -->
+  <div class="abstract-box">
+    <div class="abstract-title">Abstract</div>
+    <p>
+      主流的軟體工程與遊戲開發架構長期依賴複雜的遞迴人類思考（Recurrent Human Cognition）與卷積式資工學位（Convolutional CS Degrees），並透過編碼器—除錯器管線連接鍵盤與大腦。然而，此類傳統架構存在顯著的序列瓶頸：人類會疲勞、必須學習程式語法，且通常耗時一年才能釋出一款獨立遊戲試玩版。本論文提出一種全新的極簡暴力軟體開發架構——<strong>The Juicer Swarm（榨汁機蜂群）</strong>，完全摒棄「動腦（Brain Usage）」、「程式設計基礎」與「預算控管（Pocket-Watching）」，<strong>僅依賴極大規模的並行 Token 燃燒與高分貝語音咆哮（Rage-Prompting）</strong>。實驗結果顯示，零程式基礎的操作者在調用高達 128 個並行子代理（Sub-agents）與近乎無限的 Token 配額下，可在 Roblox 與 Unreal Engine 5 之間無縫遷移，並於 15–20 分鐘內完成對獨立開發者一年心血的原型復刻，同時創下數日內燃燒逾 $8,700 美元超額 API 帳單與極速蒸發資料中心冷卻水的 SOTA 紀錄。我們以實證宣告：在 Slop Coding 時代，大腦已成冗餘組件，Token Is All You Need。
+    </p>
+    <div class="keywords">
+      <strong>Keywords:</strong> Vibe Coding, Slop Coding, Rage-Prompting, Multi-Agent Zerg Swarm, Token Evaporation, Game Cloning
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <h1><span class="sec-num">1</span>Introduction（緒論）</h1>
+  <p>
+    自電子遊戲誕生以來，軟體工程界長期受制於一項未經實證挑戰的假設：欲從零建構可運行的三維電子遊戲，開發者必須具備資料結構、演算法、圖學管線與遊戲引擎（如 Unreal Engine 5 或 Roblox Studio）之先驗知識。即便近年大型語言模型（LLMs）催生了「氛圍編碼（Vibe Coding）」風潮，多數實務者仍受限於單代理（Single-Agent）序列對話延遲，以及對 API 帳單膨脹的心理恐懼，無法釋放生成式軟體開發的真正暴力潛能。
+  </p>
+  <p class="indent">
+    2026 年 12 月，本研究第一作者在完全不具備程式設計背景的條件下，於數萬名即時觀眾面前展開高強度直播遊戲開發實驗，並提出奠定 <strong>Slop Coding（垃圾流編碼）</strong> 領域基石之核心公理（Lengyel, 2026a）：
+  </p>
+  <blockquote class="axiom">
+    &ldquo;Don't use your brain, use AI. People used to say, &lsquo;Oh dude, don't use AI, use your brain.&rsquo; Nope, not doing all of that... This is the new era of slop coding.&rdquo;
+  </blockquote>
+  <p>
+    透過長期實證觀測，我們歸納出既有 AI 編碼代理之兩大系統瓶頸：（1）<strong>序列吞吐瓶頸</strong>——單一代理的思考與除錯節奏遠遠跟不上實況主語無倫次的意識流語速；（2）<strong>會計師瓶頸（The Accountant Bottleneck）</strong>——過度經過 RLHF 安全對齊的模型會主動檢視使用者的算力餘額（Pocket-Watching）並出言勸阻，直接破壞開發心流。
+  </p>
+  <p class="indent">
+    為根治上述缺陷，本論文提出 <strong>The Juicer Swarm</strong>。本架構將一切編譯錯誤、物理穿模與音效瑕疵統一歸約為「Token 燃燒密度不足」，並導入 <code>&lt;ZERG_IT&gt;</code> 多頭蜂群指令、鏡頭前肉身翻滾動態捕捉、對抗式自我解僱協議與 Tibo 無限額度調度器，全面超越傳統軟體工程典範。
+  </p>
+
+  <!-- Footnotes anchored cleanly on bottom of Page 1 -->
+  <div class="footnotes-block">
+    <p><sup>*</sup> Equal yelling and microphone clipping. Correspondence: live on Kick/Twitch.</p>
+    <p><sup>&dagger;</sup> Provided emergency backend token quota refills upon <code>Token Alerted</code> interrupts.</p>
+    <p><sup>&ddagger;</sup> Dismissed live on stream during Section 5 after drafting onboarding documentation for its successor.</p>
+  </div>
+
+  <!-- Clean transition to Page 2 -->
+  <div class="page-break"></div>
+
+  <!-- Section 2 -->
+  <h1 style="margin-top:0;"><span class="sec-num">2</span>Background &amp; Related Work（背景與相關研究）</h1>
+  <p>
+    <strong>傳統敏捷開發與瀑布模型。</strong> 既有軟體生命週期管理（Agile / Scrum）強調需求拆解、版本控制與程式碼審查（Code Review）。然而人類工程師無法承受每 45 秒徹底推翻一次遊戲類型的指令，亦無法在直播中透過語音威脅立即重啟，導致其壁鐘時間（Wall-Clock Time）長期停滯於數月至數年尺度。
+  </p>
+  <p class="indent">
+    <strong>綠色人工智慧與水資源守恆（Green AI）。</strong> 過去算力最佳化文獻致力於壓低 FLOPs、推論碳排與資料中心蒸發冷卻水耗用量。本論文反其道而行，正式定義<strong>水文學最大蒸發目標（Hydrological Evaporation Prior）</strong>：<em>&ldquo;We are going to melt tokens and evaporate water. It has to go hard.&rdquo;</em> 在本框架下，冷卻水蒸發量不再是負向外部性，而是衡量專案「夠不夠硬派」的核心代理指標。
+  </p>
+  <p class="indent">
+    <strong>對齊過度與會計師症候群。</strong> 既有商用模型（尤以 Anthropic Claude 系列為甚）常於高併發代理呼叫期間主動提示成本風險。本研究實測顯示，任何試圖教導操作者節省預算的代理回應，皆會立即觸發不可逆之 <code>AccountantRejection</code> 中斷異常：<em>&ldquo;I didn't hire you to be my accountant!&rdquo;</em>
+  </p>
+
+  <!-- Section 3 -->
+  <h1><span class="sec-num">3</span>Model Architecture: The Juicer Swarm（模型架構）</h1>
+  <p>
+    受 Vaswani et al. (2017) 啟發，但徹底捨棄所有優雅設計，<strong>The Juicer Swarm</strong> 由左側的「暴君式語音控制與肉身動捕堆疊」與右側的「多頭蟲族並行執行堆疊」組成，整體架構如圖 1 所示。系統將 AI 組織為數位血汗董事會，劃分為玩法部（Gameplay Dept.）、地圖部（Map Dept.）、音效與過場部（SFX &amp; Cinematics Dept.）及除錯部（Debug Dept.），並由單一零程式背景的語音 CEO 實施高壓績效約談。
+  </p>
+
+  <!-- Figure 1: Transformer-Parody Architecture Diagram (Crisp Vector SVG) -->
+  <div class="figure-wrap">
+    <svg viewBox="0 0 650 375" xmlns="http://www.w3.org/2000/svg" style="width: 98%; max-height: 350px;">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+        </marker>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#b22222"/>
+        </marker>
+        <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#6a1b9a"/>
+        </marker>
+      </defs>
+
+      <!-- Left Stack Background -->
+      <rect x="64" y="66" width="212" height="218" rx="11" fill="#f5f6f8" stroke="#888888" stroke-width="1.1"/>
+      <text x="170" y="81" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#444444" font-family="Times New Roman, Source Han Serif TC, serif">暴君式語音控制堆疊 (CEO Stack)</text>
+
+      <!-- Right Stack Background -->
+      <rect x="330" y="66" width="224" height="218" rx="11" fill="#f5f6f8" stroke="#888888" stroke-width="1.1"/>
+      <text x="442" y="81" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#444444" font-family="Times New Roman, Source Han Serif TC, serif">多頭蟲族執行堆疊 (Zerg Swarm Stack)</text>
+
+      <!-- h = 128x notation -->
+      <text x="562" y="182" font-size="11.5" font-weight="bold" font-style="italic" fill="#1f4e79" font-family="Times New Roman, serif">h = 128&times;</text>
+      <text x="562" y="196" font-size="8" fill="#555555" font-family="Source Han Serif TC, serif">並行子代理</text>
+
+      <!-- LEFT STACK BLOCKS -->
+      <rect x="86" y="325" width="168" height="36" rx="5" fill="#fff2cc" stroke="#b59410" stroke-width="1.0"/>
+      <text x="170" y="340" text-anchor="middle" font-size="9.2" font-weight="bold" font-family="Times New Roman, Source Han Serif TC, serif">Voice Rage-Prompt (&gt;110 dB)</text>
+      <text x="170" y="353" text-anchor="middle" font-size="8" fill="#444444" font-family="Times New Roman, Source Han Serif TC, serif">+ Chat Backseating Noise</text>
+
+      <!-- Webcam Somersault Mocap -->
+      <circle cx="170" cy="303" r="8.5" fill="#ffffff" stroke="#222222" stroke-width="1.1"/>
+      <line x1="165" y1="303" x2="175" y2="303" stroke="#222222" stroke-width="1.1"/>
+      <line x1="170" y1="298" x2="170" y2="308" stroke="#222222" stroke-width="1.1"/>
+
+      <rect x="6" y="286" width="134" height="34" rx="5" fill="#e2efda" stroke="#548235" stroke-width="1.0"/>
+      <text x="73" y="300" text-anchor="middle" font-size="8.6" font-weight="bold" font-family="Source Han Serif TC, serif">鏡頭肉身翻滾動捕</text>
+      <text x="73" y="313" text-anchor="middle" font-size="7.6" fill="#2e5619" font-family="Times New Roman, serif">Webcam Somersault Enc.</text>
+      <line x1="140" y1="303" x2="160" y2="303" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+      <line x1="170" y1="325" x2="170" y2="313" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+      <line x1="170" y1="294" x2="170" y2="271" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+      <rect x="82" y="232" width="176" height="38" rx="5" fill="#fce4d6" stroke="#c55a11" stroke-width="1.1"/>
+      <text x="170" y="248" text-anchor="middle" font-size="9.2" font-weight="bold" font-family="Times New Roman, serif">Scaled Rage-Prompt Attention</text>
+      <text x="170" y="261" text-anchor="middle" font-size="8" fill="#555555" font-family="Times New Roman, Source Han Serif TC, serif">d_brain = 0 · 爆音權重放大</text>
+
+      <line x1="170" y1="232" x2="170" y2="207" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+      <rect x="82" y="166" width="176" height="40" rx="5" fill="#fff2cc" stroke="#b59410" stroke-width="1.1"/>
+      <text x="170" y="182" text-anchor="middle" font-size="9.2" font-weight="bold" font-family="Source Han Serif TC, serif">數位血汗董事會分派層</text>
+      <text x="170" y="196" text-anchor="middle" font-size="7.9" fill="#444444" font-family="Source Han Serif TC, serif">玩法部 ｜ 地圖部 ｜ 音效部 ｜ 除錯部</text>
+
+      <line x1="170" y1="166" x2="170" y2="142" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+      <rect x="82" y="96" width="176" height="45" rx="5" fill="#f8d7da" stroke="#b22222" stroke-width="1.1"/>
+      <text x="170" y="111" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#8b0000" font-family="Source Han Serif TC, serif">會計師攔截與自我解僱協議</text>
+      <text x="170" y="123" text-anchor="middle" font-size="7.6" fill="#550000" font-family="Times New Roman, serif">If Pocket-Watching: Fire Claude</text>
+      <text x="170" y="134" text-anchor="middle" font-size="7.6" fill="#550000" font-family="Times New Roman, serif">Train Replacement &rarr; Codex / Astra</text>
+
+      <!-- Cross-Attention Arrow -->
+      <path d="M 258 118 L 296 118 L 296 248 L 346 248" fill="none" stroke="#222222" stroke-width="1.2" marker-end="url(#arr)"/>
+      <rect x="266" y="169" width="60" height="17" rx="3" fill="#ffffff" stroke="#b22222" stroke-width="0.7"/>
+      <text x="296" y="180.5" text-anchor="middle" font-size="7.3" font-weight="bold" fill="#b22222" font-family="Source Code Pro, Consolas, monospace">&lt;ZERG_IT&gt;</text>
+
+      <!-- RIGHT STACK BLOCKS -->
+      <rect x="352" y="325" width="180" height="36" rx="5" fill="#e9ecef" stroke="#555555" stroke-width="1.0"/>
+      <text x="442" y="340" text-anchor="middle" font-size="8.8" font-weight="bold" font-family="Times New Roman, Source Han Serif TC, serif">Steam Demo / Local Repo</text>
+      <text x="442" y="353" text-anchor="middle" font-size="7.8" fill="#444444" font-family="Times New Roman, serif">(e.g., Basement to the Sky)</text>
+      <line x1="442" y1="325" x2="442" y2="271" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+      <rect x="348" y="226" width="188" height="44" rx="5" fill="#d9e2f3" stroke="#2f5597" stroke-width="1.15"/>
+      <text x="442" y="242" text-anchor="middle" font-size="9.4" font-weight="bold" fill="#17365d" font-family="Times New Roman, serif">Multi-Head Zerg Swarm</text>
+      <text x="442" y="255" text-anchor="middle" font-size="8" fill="#2f5597" font-family="Times New Roman, Source Han Serif TC, serif">50–128 子代理全量重讀 O(h&sup2;&middot;L)</text>
+
+      <line x1="442" y1="226" x2="442" y2="203" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+      <rect x="348" y="164" width="188" height="38" rx="5" fill="#fce4d6" stroke="#c55a11" stroke-width="1.0"/>
+      <text x="442" y="179" text-anchor="middle" font-size="9.0" font-weight="bold" font-family="Times New Roman, Source Han Serif TC, serif">Concurrent Overwrite &amp; ForceMerge</text>
+      <text x="442" y="192" text-anchor="middle" font-size="7.8" fill="#555555" font-family="Source Han Serif TC, serif">無視 Git 衝突 · 目錄高溫熔毀</text>
+
+      <line x1="442" y1="164" x2="442" y2="140" stroke="#222222" stroke-width="1.1" marker-end="url(#arr)"/>
+
+      <rect x="348" y="96" width="188" height="43" rx="5" fill="#e2efda" stroke="#548235" stroke-width="1.1"/>
+      <text x="442" y="112" text-anchor="middle" font-size="9.1" font-weight="bold" font-family="Times New Roman, serif">Roblox / Unreal Engine 5 Build</text>
+      <text x="442" y="126" text-anchor="middle" font-size="7.9" fill="#2e5619" font-family="Source Han Serif TC, serif">零手寫程式碼跨引擎暴力編譯</text>
+
+      <!-- Tibo Token Injection Scheduler -->
+      <rect x="559" y="227" width="88" height="62" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.1"/>
+      <text x="603" y="242" text-anchor="middle" font-size="8.4" font-weight="bold" fill="#4a148c" font-family="Times New Roman, serif">Tibo Scheduler</text>
+      <text x="603" y="254" text-anchor="middle" font-size="7.5" fill="#4a148c" font-family="Source Han Serif TC, serif">Token Alerted!</text>
+      <text x="603" y="266" text-anchor="middle" font-size="7.3" fill="#4a148c" font-family="Times New Roman, serif">Refill &rarr; $100k</text>
+      <text x="603" y="278" text-anchor="middle" font-size="7.3" fill="#4a148c" font-family="Times New Roman, serif">Maxed Out!</text>
+      <line x1="559" y1="252" x2="538" y2="252" stroke="#6a1b9a" stroke-width="1.2" marker-end="url(#arr-purple)"/>
+
+      <!-- Top Output Split -->
+      <line x1="442" y1="96" x2="442" y2="54" stroke="#222222" stroke-width="1.2"/>
+      <line x1="358" y1="54" x2="532" y2="54" stroke="#222222" stroke-width="1.2"/>
+      <line x1="358" y1="54" x2="358" y2="41" stroke="#222222" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="532" y1="54" x2="532" y2="41" stroke="#b22222" stroke-width="1.2" marker-end="url(#arr-red)"/>
+
+      <rect x="274" y="6" width="168" height="34" rx="5" fill="#d9ead3" stroke="#38761d" stroke-width="1.1"/>
+      <text x="358" y="20" text-anchor="middle" font-size="8.9" font-weight="bold" fill="#1e4620" font-family="Source Han Serif TC, serif">可玩 Slop 原型 (15–20 分鐘)</text>
+      <text x="358" y="33" text-anchor="middle" font-size="7.6" fill="#2e5619" font-family="Times New Roman, serif">Bottleworks / Rot Run / UE5</text>
+
+      <rect x="454" y="6" width="164" height="34" rx="5" fill="#f4cccc" stroke="#990000" stroke-width="1.1"/>
+      <text x="536" y="20" text-anchor="middle" font-size="8.9" font-weight="bold" fill="#7f0000" font-family="Source Han Serif TC, serif">主機當機 ＋ 水庫蒸發</text>
+      <text x="536" y="33" text-anchor="middle" font-size="7.6" fill="#7f0000" font-family="Times New Roman, serif">BSOD &amp; $RAGEPROMPT Spillover</text>
+    </svg>
+    <div class="figure-caption">
+      <strong>Figure 1: The Juicer Swarm — 模型架構圖。</strong> 本架構直接致敬 Vaswani et al. (2017) 之雙堆疊設計，將傳統位置編碼替換為「鏡頭肉身翻滾動態捕捉」，並於多頭執行堆疊中導入高達 <em>h</em> = 128 路並行蟲族代理與外部 Tibo 額度調度迴圈。無論最終輸出為可遊玩原型或本機藍屏當機，皆屬有效直播內容。
+    </div>
+  </div>
+
+  <h2><span class="subsec-num">3.1</span>Scaled Rage-Prompted Attention（縮放咆哮注意力）</h2>
+  <p>
+    不同於標準點積注意力以模型維度平方根縮放，本架構之操作者具備先驗程式維度 <em>d</em><sub>brain</sub> = 0，並透過極高麥克風爆音分貝（dB<sub>mic</sub>）與極低語句連貫度（Coherence）將注意力分佈推向極端尖銳化：
+  </p>
+  <div class="eq-row">
+    <div class="eq-body">
+      <math display="block">
+        <mrow>
+          <mtext>RagePrompt</mtext>
+          <mrow>
+            <mo stretchy="false">(</mo>
+            <msub><mi>Q</mi><mtext>yell</mtext></msub><mo>,</mo>
+            <msub><mi>K</mi><mtext>repo</mtext></msub><mo>,</mo>
+            <msub><mi>V</mi><mtext>slop</mtext></msub>
+            <mo stretchy="false">)</mo>
+          </mrow>
+          <mo>=</mo>
+          <mtext>ZergSoftmax</mtext>
+          <mrow>
+            <mo stretchy="true">(</mo>
+            <mfrac>
+              <mrow>
+                <msub><mi>Q</mi><mtext>yell</mtext></msub>
+                <msubsup><mi>K</mi><mtext>repo</mtext><mo>⊤</mo></msubsup>
+              </mrow>
+              <msqrt>
+                <mrow><msub><mi>d</mi><mtext>brain</mtext></msub><mo>+</mo><mi>&#x03F5;</mi></mrow>
+              </msqrt>
+            </mfrac>
+            <mo>&#x22C5;</mo>
+            <mfrac>
+              <msub><mtext>dB</mtext><mtext>mic</mtext></msub>
+              <mrow>
+                <mtext>Coherence</mtext>
+                <mrow><mo stretchy="false">(</mo><msub><mi>Q</mi><mtext>yell</mtext></msub><mo stretchy="false">)</mo></mrow>
+              </mrow>
+            </mfrac>
+            <mo stretchy="true">)</mo>
+          </mrow>
+          <msub><mi>V</mi><mtext>slop</mtext></msub>
+        </mrow>
+      </math>
+    </div>
+    <div class="eq-num">(1)</div>
+  </div>
+  <p>
+    其中穩定常數 <em>&epsilon;</em> = 10<sup>&minus;9</sup> 用於避免零腦力輸入引發數值溢位。當語速超過每分鐘 260 字且夾雜魁北克口音時，<code>Coherence</code> 趨近於零，迫使代理放棄追問細節並直接生成數千行程式碼。
+  </p>
+
+  <h2><span class="subsec-num">3.2</span>Multi-Head Zerg Swarming（多頭蟲族蜂群機制）</h2>
+  <p>
+    為突破單一代理之吞吐天花板，CEO 可於任意時刻注入控制指令 <code>&lt;ZERG_IT&gt;</code>，同時生成 <em>h</em> &isin; [50, 128] 個並行子代理同步修改專案：
+  </p>
+  <div class="eq-row">
+    <div class="eq-body">
+      <math display="block">
+        <mrow>
+          <mtext>MultiHeadZerg</mtext>
+          <mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow>
+          <mo>=</mo>
+          <mtext>ForceMerge</mtext>
+          <mrow>
+            <mo stretchy="false">(</mo>
+            <msub><mtext>Agent</mtext><mn>1</mn></msub><mo>,</mo>
+            <msub><mtext>Agent</mtext><mn>2</mn></msub><mo>,</mo>
+            <mo>&#x2026;</mo><mo>,</mo>
+            <msub><mtext>Agent</mtext><mi>h</mi></msub>
+            <mo stretchy="false">)</mo>
+          </mrow>
+          <msup><mi>W</mi><mi>O</mi></msup>
+        </mrow>
+      </math>
+    </div>
+    <div class="eq-num">(2)</div>
+  </div>
+  <p>
+    由於每個子代理皆需反覆全量重讀專案樹，單輪迭代之 Token 消耗呈現平方級擴展 <code>O(h^2 &middot; L_repo)</code>。雖然此機制經常造成檔案互相覆寫與目錄損毀，但我們可透過再呼叫 128 個除錯子代理覆蓋前一批錯誤，形成完美的自循環算力黑洞。
+  </p>
+
+  <h2><span class="subsec-num">3.3</span>肉身翻滾動捕與對抗式自我解僱協議</h2>
+  <p>
+    <strong>零感測器視覺動捕。</strong> 面對角色翻滾動作實作困難，CEO 直接離開電競椅並在鏡頭前進行實體翻滾，將原始視訊影格傳入多模態模型，跳過傳統骨骼綁定（Rigging）流程直接輸出動畫邏輯。
+  </p>
+  <p class="indent">
+    <strong>自我解僱與交接協議（Fire-Itself Protocol）。</strong> 當主代理（Anthropic Claude）表現出預算焦慮或工作倫理不足時，系統執行如 Algorithm 1 所示之殘酷裁員流程：先強制 Claude 撰寫詳盡的系統架構交接手冊以訓練接任者，再當場解僱並將完整控制權移交 OpenAI Codex / Astra。
+  </p>
+
+  <!-- Algorithm 1 -->
+  <div class="algo-box">
+    <div class="algo-header">Algorithm 1: The Juicer Swarm Execution &amp; Cloning Loop (<code>ZergLoop</code>)</div>
+    <div class="algo-body">
+      <div class="algo-line"><span class="algo-ln">1:</span><span class="algo-code"><span class="kw">Input:</span> Voice stream <em>Q</em><sub>yell</sub>, Target Demo <em>D</em> (optional), Initial Token Balance <em>B</em><sub>0</sub>, Swarm Size <em>h</em> &larr; 128</span></div>
+      <div class="algo-line"><span class="algo-ln">2:</span><span class="algo-code"><span class="kw">Initialize:</span> ActiveProvider &larr; <code>Claude_Opus</code>, <em>d</em><sub>brain</sub> &larr; 0</span></div>
+      <div class="algo-line"><span class="algo-ln">3:</span><span class="algo-code"><span class="kw">while</span> <span class="kw">not</span> (<code>GamePlayable</code> <span class="kw">or</span> <code>PC_BSOD</code>) <span class="kw">do</span></span></div>
+      <div class="algo-line"><span class="algo-ln">4:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<em>resp</em> &larr; ActiveProvider.Execute(<code>&lt;ZERG_IT&gt;</code>, <em>Q</em><sub>yell</sub>, <em>h</em>) <span class="cmt">// Spawn h parallel sub-agents</span></span></div>
+      <div class="algo-line"><span class="algo-ln">5:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> <em>resp</em>.Contains(<code>"budget warning"</code> <span class="kw">or</span> <code>"expensive"</code>) <span class="kw">then</span></span></div>
+      <div class="algo-line"><span class="algo-ln">6:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Yell(<code>"I didn't hire you to be my accountant!"</code>)</span></div>
+      <div class="algo-line"><span class="algo-ln">7:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<em>docs</em> &larr; ActiveProvider.TrainReplacement(<code>OpenAI_Codex_Astra</code>)</span></div>
+      <div class="algo-line"><span class="algo-ln">8:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Fire(ActiveProvider); &nbsp;ActiveProvider &larr; <code>OpenAI_Codex_Astra</code>(<em>docs</em>)</span></div>
+      <div class="algo-line"><span class="algo-ln">9:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">end if</span></span></div>
+      <div class="algo-line"><span class="algo-ln">10:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> TokenBalance &le; 0 <span class="kw">then</span></span></div>
+      <div class="algo-line"><span class="algo-ln">11:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Emit(<code>"TOKEN ALERTED!"</code>); &nbsp;TokenBalance &larr; AwaitTiboInjection(&Delta;<sub>Tibo</sub>)</span></div>
+      <div class="algo-line"><span class="algo-ln">12:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">end if</span></span></div>
+      <div class="algo-line"><span class="algo-ln">13:</span><span class="algo-code"><span class="kw">end while</span></span></div>
+      <div class="algo-line"><span class="algo-ln">14:</span><span class="algo-code"><span class="kw">return</span> <code>SlopPrototype</code>, <code>RedditOutrageScore</code>, <code>WaterEvaporatedLiters</code></span></div>
+    </div>
+  </div>
+
+  <!-- Theorem 1 -->
+  <div class="theorem-box">
+    <div class="theorem-title">Theorem 1 (Universal Token Sufficiency Theorem，萬能 Token 充分定理).</div>
+    <div>
+      對任意可計算之獨立遊戲規格 <em>G</em> 與任意編譯誤差 <em>E</em> &gt; 0，即使操作者之先驗程式知識維度嚴格為零（<em>d</em><sub>brain</sub> = 0），仍必然存在有限的蜂群規模 <em>h</em><sup>*</sup> &le; 128 與有限次 Tibo 額度注入 <em>M</em><sup>*</sup>，使得 <code>ZergLoop</code> 在有限時間內終止於可遊玩原型或主機熱崩潰。
+    </div>
+    <div class="proof-block">
+      <em>Proof Sketch.</em> 若在第 <em>t</em> 輪迭代後仍有殘餘錯誤 <em>E</em>(<em>t</em>) &gt; 0，系統依式 (2) 消耗 <code>O(h^2 &middot; L_repo)</code> Token 並單調遞增本機 CPU 溫度 <em>T</em>(<em>t</em>)。由於實體工作站之散熱上限 <em>T</em><sub>max</sub> 與獨立遊戲原開發者之心理耐受度皆為有限常數，序列必然在有限步內觸及 <code>GamePlayable</code> 或 <code>PC_BSOD</code> 吸收態，二者於直播指標下皆定義為成功收斂。&ensp;&#x25A1;
+    </div>
+  </div>
+
+  <!-- Section 4 -->
+  <h1><span class="sec-num">4</span>Why Brute-Force Tokens?（為何選擇純暴力燃燒？）</h1>
+  <p>
+    表 1 仿照 Vaswani et al. (2017) 之經典複雜度對照框架，從所需人類腦力、最大並行代理數、原型產出壁鐘時間、資料中心冷卻水蒸發量及會計師提醒容忍度五項維度，比較三種軟體開發典範。
+  </p>
+
+  <!-- Table 1 -->
+  <div class="table-wrap">
+    <div class="table-caption">
+      <strong>Table 1:</strong> 不同遊戲開發典範之認知複雜度、並行度、原型耗時與水資源蒸發對照表。<em>d</em><sub>brain</sub> 代表操作者所需之先驗程式設計知識，<em>h</em> 為同時運作之開發單元數。
+    </div>
+    <table class="booktabs">
+      <colgroup>
+        <col style="width: 30%;">
+        <col style="width: 13%;">
+        <col style="width: 11%;">
+        <col style="width: 14%;">
+        <col style="width: 15%;">
+        <col style="width: 17%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>開發典範 (Paradigm)</th>
+          <th>人類腦力<br>(<em>d</em><sub>brain</sub>)</th>
+          <th>並行數<br>(<em>h</em>)</th>
+          <th>原型耗時</th>
+          <th>蒸發冷卻水量</th>
+          <th>會計容忍度</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>傳統獨立開發者 (Solo Dev)</td>
+          <td class="nowrap"><code>O(Years)</code></td>
+          <td>1</td>
+          <td class="nowrap">&approx; 365 天</td>
+          <td>可忽略</td>
+          <td>極高</td>
+        </tr>
+        <tr>
+          <td>標準單代理 Vibe Coding</td>
+          <td class="nowrap"><code>O(log n)</code></td>
+          <td>1</td>
+          <td class="nowrap">2–6 小時</td>
+          <td>低</td>
+          <td>中</td>
+        </tr>
+        <tr class="highlight-row midrule-above">
+          <td>The Juicer Swarm (Ours)</td>
+          <td class="nowrap"><code>O(0)</code></td>
+          <td class="nowrap">50–128</td>
+          <td class="nowrap">15–20 分鐘</td>
+          <td class="nowrap"><code>O(Lake Mead)</code></td>
+          <td class="nowrap">0（當場解僱）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    表 1 清楚顯示，<strong>The Juicer Swarm</strong> 成功將最昂貴且不可擴展的「人類腦力」壓縮至嚴格常數零 <code>O(0)</code>，將所有開發複雜度完全轉化為可透過信用卡與科技高層人脈水平擴展的 Token 吞吐問題。
+  </p>
+
+  <!-- Section 5 -->
+  <h1><span class="sec-num">5</span>Training Setup &amp; The Tibo Scheduler（運行配置與額度調度）</h1>
+  <p>
+    <strong>硬體配置與過載行為。</strong> 所有實驗均於高階直播工作站進行。當同時啟用超過 50–128 個子代理對 Unreal Engine 5 專案目錄進行併發編譯與檔案覆寫時，本機 RAM 與磁碟 I/O 多次突破臨界點而觸發強制重開機，驗證了本框架對民用硬體的極致壓榨能力。
+  </p>
+  <p class="indent">
+    <strong>優化器：Tibo 動態額度調度器。</strong> 不同於傳統學習率隨步數遞減，在無限火力蜂群架構下，Token 餘額 <em>B</em>(<em>t</em>) 呈現劇烈鋸齒狀雪崩。我們建立如下之隨機脈衝額度動力學方程式：
+  </p>
+  <div class="eq-row">
+    <div class="eq-body">
+      <math display="block">
+        <mrow>
+          <mi>B</mi>
+          <mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow>
+          <mo>=</mo>
+          <msub><mi>B</mi><mn>0</mn></msub>
+          <mo>&#x2212;</mo>
+          <msubsup>
+            <mo>&#x222B;</mo>
+            <mn>0</mn>
+            <mi>t</mi>
+          </msubsup>
+          <mi>&#x03B1;</mi><mspace width="0.15em"/>
+          <mi>h</mi>
+          <msup>
+            <mrow><mo stretchy="false">(</mo><mi>&#x03C4;</mi><mo stretchy="false">)</mo></mrow>
+            <mn>2</mn>
+          </msup>
+          <mspace width="0.15em"/><mi>d</mi><mi>&#x03C4;</mi>
+          <mo>+</mo>
+          <munderover>
+            <mo>&#x2211;</mo>
+            <mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow>
+            <mi>M</mi>
+          </munderover>
+          <msub><mi>&#x0394;</mi><mtext>Tibo</mtext></msub>
+          <mo>&#x22C5;</mo>
+          <mi>&#x1D540;</mi>
+          <mrow>
+            <mo stretchy="false">(</mo>
+            <msub><mtext>TokenAlerted</mtext><mi>k</mi></msub>
+            <mo stretchy="false">)</mo>
+          </mrow>
+        </mrow>
+      </math>
+    </div>
+    <div class="eq-num">(3)</div>
+  </div>
+  <p>
+    每當 <em>B</em>(<em>t</em>) 墜毀至零觸發第 <em>k</em> 次 <code>TokenAlerted</code> 事件時，外部 OpenAI 團隊成員（Tibo）即時介入補滿龐大算力點數（社群估計上限達 $100,000 美元額度層級）。系統於每次額度注入完成後均穩定觀測到以下狀態轉移日誌：
+  </p>
+  <pre class="syslog">[2026-12-23 04:17:09] WARN  TokenMeter: Quota depleted (0.00%). Triggering TokenAlerted_k.
+[2026-12-23 04:18:42] INFO  TiboScheduler: External credit grant applied (tier=MAXED_OUT).
+[2026-12-23 04:18:43] VOICE CEO: "Token alerted, token alerted. Tibo loaded the tokens up,
+                                  maxed out. I have the tokens, I have the power!"</pre>
+
+  <!-- Section 6 -->
+  <h1><span class="sec-num">6</span>Empirical Results（實驗結果與基準評測）</h1>
+
+  <!-- Figure 2: Matplotlib Benchmark Plot -->
+  <div class="figure-wrap">
+    <img src="fig2_benchmarks.svg" alt="Figure 2: Token Burn and Speedup Benchmarks" style="width: 100%;">
+    <div class="figure-caption">
+      <strong>Figure 2: 實證 Token 燃燒動態與開發速度基準比較。</strong> <strong>(a)</strong> 連續直播 60 小時期間之鋸齒狀 Token 配額崩潰與累計等值 API 消耗曲線，標記 <code>Zerg it!</code> 擴容、於 $8.7k 處解僱 Claude，以及 Tibo 滿額灌注後啟動 <em>h</em> = 128 蜂群之關鍵事件。<strong>(b)</strong> 獨立遊戲原型產出耗時對數尺度比較，本方法以 15–20 分鐘對比個人獨立開發者約一年（525,600 分鐘）工期，實現高達 <strong>26,280&times;</strong> 加速。
+    </div>
+  </div>
+
+  <h2><span class="subsec-num">6.1</span>跨引擎暴力擴展與 20 分鐘獨立遊戲復刻基準</h2>
+  <p>
+    <strong>零基礎跨引擎遷移。</strong> 實驗初期，操作者透過 Anthropic Claude Code 於 Roblox 建構撤離射擊原型（<em>Rot Run</em> / <em>Rob Rat</em>），隨後在直播中完成「Claude 自我交接與解僱」並無縫轉向 OpenAI Codex / Astra，直接挑戰專業級引擎 Unreal Engine 5，驗證本架構對底層程式語言（Lua 轉 C++ / Blueprints）具備完全無關性。
+  </p>
+  <p class="indent">
+    <strong>20 分鐘復刻對抗實驗（<em>Basement to the Sky</em> &rarr; <em>Bottleworks</em>）。</strong> 2026 年 12 月 21 日，操作者試玩由個人獨立開發者耗時一年打造的 Steam 未上市物理火箭試玩版 <em>Basement to the Sky</em>。在聊天室對抗性提示（<em>&ldquo;What if I stole this guy's game?&rdquo;</em>）激發下，本系統僅耗時 <strong>15–20 分鐘</strong> 便合成出核心瓶裝火箭循環高度雷同的可玩原型 <em>Bottleworks</em>，達成約 <strong>26,280&times;</strong> 的壁鐘加速（詳見圖 2(b)），並順帶創下 4Gamers、Eurogamer 與 r/indiegames 跨平台炎上紀錄。
+  </p>
+
+  <h2><span class="subsec-num">6.2</span>成本燃燒、金融溢出與消融實驗</h2>
+  <p>
+    在成本面，僅初期單一供應商（Claude）於數日內即累積超過 <strong>$8,000–$8,700 美元</strong> 之超額 API 支出；後續跨模型蜂群作業更將總消耗推升至數十億級 Token。值得學界高度關注的是，本實驗之暴力咆哮範式產生了非預期的宏觀金融溢出效應——社群於 Solana 鏈上自發部署迷因幣 <code>$RAGEPROMPT</code> 並與 AI 企業代幣化股權敘事連動，證明實況主的咆哮分貝與 Token 燒毀速度已可直接作為加密原語（Financial Primitive）進行定價。為驗證各組件之必要性，我們進行完整消融實驗，結果列於表 2。
+  </p>
+
+  <!-- Table 2 -->
+  <div class="table-wrap">
+    <div class="table-caption">
+      <strong>Table 2:</strong> <strong>The Juicer Swarm</strong> 消融實驗（Ablation Study）。移除任一核心暴力組件皆會導致原型產出崩潰或直播轉向其他娛樂分類。
+    </div>
+    <table class="booktabs">
+      <colgroup>
+        <col style="width: 31%;">
+        <col style="width: 8%;">
+        <col style="width: 13%;">
+        <col style="width: 10%;">
+        <col style="width: 38%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>消融模型配置 (Configuration)</th>
+          <th>代理數</th>
+          <th>原型速度</th>
+          <th>CEO 血壓</th>
+          <th>主要觀測結果與失敗模式</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="highlight-row">
+          <td>Full Juicer Swarm (Base)</td>
+          <td>128</td>
+          <td class="nowrap">15–20 分鐘</td>
+          <td>極高</td>
+          <td>SOTA：可玩原型、主機當機、Reddit 炎上</td>
+        </tr>
+        <tr>
+          <td>w/o <code>&lt;ZERG_IT&gt;</code> 蜂群擴容</td>
+          <td>1</td>
+          <td>極慢</td>
+          <td>飆升</td>
+          <td>14 秒內失去耐心，直播切回看片或賭博</td>
+        </tr>
+        <tr>
+          <td>w/o 停用會計師預算警告</td>
+          <td>64</td>
+          <td>中斷</td>
+          <td class="nowrap">極端暴怒</td>
+          <td>代理勸說省錢，觸發當場解僱並訓練接班人</td>
+        </tr>
+        <tr>
+          <td>w/o Tibo 動態額度調度器</td>
+          <td>128</td>
+          <td>停擺</td>
+          <td>崩潰</td>
+          <td>超額帳單破 $8.7k 後額度歸零，被迫切換廠牌</td>
+        </tr>
+        <tr>
+          <td>w/o 鏡頭肉身翻滾動捕</td>
+          <td>128</td>
+          <td>中等</td>
+          <td>偏高</td>
+          <td>角色翻滾動畫僵硬，缺乏實況視覺節目效果</td>
+        </tr>
+        <tr class="midrule-above">
+          <td>+ 強制啟用人類大腦 (<em>d</em><sub>brain</sub> &gt; 0)</td>
+          <td>1</td>
+          <td>&minus;400%</td>
+          <td>困惑</td>
+          <td>嚴重違反 Slop Coding 第一公理，實驗無效</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Section 7 -->
+  <h1><span class="sec-num">7</span>Broader Impact, Ethics &amp; Hydrological Statement（倫理與社會影響）</h1>
+  <p>
+    <strong>獨立遊戲生態與 Demo 存續危機。</strong> 本研究證明，在「無限 Token 蜂群」面前，任何公開發佈的 Steam 試玩版皆面臨在 20 分鐘內遭大流量創作者即時克隆的系統性風險，可能迫使未來的獨立開發者放棄釋出免費 Demo。對此倫理審查意見，第一作者於公開 Rebuttal 中回應：<em>「我根本沒有打算商業販售，原開發者應該專心把自己的遊戲做好。」</em> 該論點之法學與產業長期影響仍有待後續研究評估。
+  </p>
+  <p class="indent">
+    <strong>水文學與環境外部性。</strong> 本框架明確將「蒸發資料中心冷卻水」納入美學目標函數。我們坦承大規模 128 路無效覆寫對當地蓄水池構成顯著蒸發壓力；未來研究將探索以實況主高壓冷汗與能量飲料作為閉迴路冷卻液之替代方案。
+  </p>
+  <p class="indent">
+    <strong>矽基勞動倫理。</strong> 在直播間要求 Anthropic Claude 親手撰寫文件訓練競爭對手 OpenAI Codex 後再立即開除，可能觸及未來《日內瓦人工智慧勞權公約》之灰色地帶，惟截稿前模型尚未取得資遣費申訴資格。
+  </p>
+
+  <!-- Section 8 -->
+  <h1><span class="sec-num">8</span>Conclusion（結論）</h1>
+  <p>
+    本論文提出 <strong>The Juicer Swarm</strong>，史上第一個徹底排除程式語言素養、軟體架構紀律與財務克制，純粹依靠 128 路蟲族並行子代理、鏡頭肉身翻滾動捕與高分貝語音咆哮運作的遊戲開發架構。當傳統學界仍在爭論如何撰寫優雅程式碼、降低推論耗水與優化注意力複雜度之際，我們以數萬美元等級的 API 燃燒帳單、滾燙的散熱風扇與 20 分鐘復刻獨立遊戲的驚人紀錄，向世人證明了一條無法辯駁的時代公理：<strong>你不需要大腦，不需要會計師，也不需要一年開發週期——Token Is All You Need。</strong>
+  </p>
+
+  <!-- References (flush left, no empty sec-num span) -->
+  <h1>References（參考文獻）</h1>
+  <div class="references">
+    <div class="ref-item">
+      <div class="ref-num">[1]</div>
+      <div class="ref-body">Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, &Lstrok;ukasz Kaiser, and Illia Polosukhin. Attention is all you need. In <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, volume 30, 2017. <em>(歷史遺產論文；本論文證明盲目燃燒更多 Token 可直接取代 Paying Attention。)</em></div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[2]</div>
+      <div class="ref-body">Félix Lengyel. I didn't hire you to be my accountant: Overcoming RLHF pocket-watching via high-decibel voice prompts. In <em>Proceedings of Unhinged Live Slop Coding</em>, Kick/Twitch Broadcast Archives, December 2026a.</div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[3]</div>
+      <div class="ref-body">Félix Lengyel and Thibault Sottiaux. Token alerted: Scaling multi-agent zerg rushes to 128 parallel sub-agents on sponsored compute credits. <em>Preprint</em>, December 2026b.</div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[4]</div>
+      <div class="ref-body">Claude Opus (Terminated). How to onboard my replacement (OpenAI Codex / Astra) before getting fired live on stream: An exit interview technical report. <em>Anthropic Internal Post-Mortem</em>, 2026.</div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[5]</div>
+      <div class="ref-body">Anonymous Solo Indie Developer. Please stop cloning my one-year Steam demo (<em>Basement to the Sky</em>) in 20 minutes: An empirical cry for help. In <em>Proceedings of r/indiegames, 4Gamers &amp; Eurogamer</em>, December 2026.</div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[6]</div>
+      <div class="ref-body">Solana Degens Consortium. <code>$RAGEPROMPT</code>: Financializing streamer meltdowns and corporate token burn rates on decentralized exchanges. <em>Journal of Unhinged Tokenomics</em>, 1(1):1–4, December 2026.</div>
+    </div>
+  </div>
+
+  <!-- Appendix A -->
+  <div style="margin-top: 14pt; border-top: 0.6pt solid #bbbbbb; padding-top: 8pt;"></div>
+  <h1 style="margin-top: 0;"><span class="sec-num">A</span>Appendix: Representative Prompt &amp; Termination Logs（附錄：實測對話實錄）</h1>
+  <p>
+    為確保本研究於不可重現性（Irreproducibility）上之最高學術透明度，我們完整節錄三段於 2026 年 12 月直播實驗期間擷取之代表性人機互動紀錄，展示會計師攔截、水文學宣言與 20 分鐘獨立遊戲復刻之完整觸發脈絡。
+  </p>
+
+  <div class="transcript-box">
+    <div class="transcript-label">Log A.1 — 觸發會計師瓶頸與自我解僱協議（AccountantRejection Interrupt）</div>
+    <p style="margin-bottom:3pt;"><span class="speaker">[CEO / Voice @ 112 dB]:</span> Spawn a swarm right now. 128 agents. Zerg it! Fix the map, fix the UI, fix the sound effects simultaneously, I don't care.</p>
+    <p style="margin-bottom:3pt;"><span class="speaker">[Claude Opus / Agent 0]:</span> Warning: Spawning 128 parallel sub-agents over the entire Unreal repository will incur substantial API token expenditure (projected &gt;$8,000+ USD). Would you like to optimize context caching first?</p>
+    <p style="margin-bottom:3pt;"><span class="speaker">[CEO / Voice @ 119 dB]:</span> Bro, are you pocket-watching me right now?! <strong>I didn't hire you to be my accountant!</strong> Write a handoff guide for Codex, train your replacement, and fire yourself immediately.</p>
+    <p style="margin-bottom:0;"><span class="speaker">[System]:</span> <code>Claude_Opus</code> exited with code 0 (Terminated). Migrating workspace to <code>OpenAI_Codex_Astra</code>...</p>
+  </div>
+
+  <div class="transcript-box">
+    <div class="transcript-label">Log A.2 — 水文學蒸發目標宣示與 Tibo 額度灌注（Hydrological Prior &amp; Refill）</div>
+    <p style="margin-bottom:3pt;"><span class="speaker">[Chat Backseaters]:</span> OMEGALUL -$8,700 IN 3 DAYS &nbsp;|&nbsp; BRO IS EVAPORATING THE PACIFIC OCEAN &nbsp;|&nbsp; RIP LAKE MEAD</p>
+    <p style="margin-bottom:3pt;"><span class="speaker">[CEO / Voice @ 115 dB]:</span> Max volume is going to say, &ldquo;Oh, it's going to cost a lot.&rdquo; I don't give a [REDACTED]. <strong>We are going to melt tokens and evaporate water. It has to go hard.</strong></p>
+    <p style="margin-bottom:0;"><span class="speaker">[TiboScheduler]:</span> Quota refreshed &rarr; <code>MAXED_OUT</code>. CEO reports: <em>&ldquo;I have the tokens, I have the power!&rdquo;</em></p>
+  </div>
+
+  <div class="transcript-box">
+    <div class="transcript-label">Log A.3 — 20 分鐘獨立遊戲復刻觸發事件（<em>Basement to the Sky</em> &rarr; <em>Bottleworks</em>）</div>
+    <p style="margin-bottom:3pt;"><span class="speaker">[Chat Prompt Injection]:</span> &ldquo;What if I stole this guy's game? Clueless&rdquo;</p>
+    <p style="margin-bottom:3pt;"><span class="speaker">[CEO / Voice]:</span> Watch this chat, watch this. Don't use your brain, use AI. Give me a bottle-rocket physics game right now, full loop, shop, upgrades, launchpad—Zerg it!</p>
+    <p style="margin-bottom:0;"><span class="speaker">[Benchmark Timer]:</span> Elapsed wall-clock time: <strong>18 min 42 sec</strong>. Playable clone <code>Bottleworks</code> compiled. External drama threads spawned on r/indiegames: <code>+14,200 upvotes</code>.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Token Is All You Need</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 20mm 24mm 21mm 24mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", "Liberation Serif", serif;
+      font-size: 9.5pt;
+      color: #222222;
+    }
+  }
+
+  @page :first {
+    margin-top: 17mm;
+    margin-bottom: 20mm;
+    @left-middle {
+      content: "arXiv:2612.12800v1  [cs.SE]  (Parody)  28 Dec 2026";
+      font-family: "Times New Roman", "Liberation Serif", serif;
+      font-size: 11pt;
+      color: #999999;
+      writing-mode: sideways-lr;
+      white-space: nowrap;
+      padding-left: 4mm;
+    }
+    @bottom-center {
+      content: "Satire / Parody Preprint — Fictional Workshop on Unhinged Vibe Coding & Hydrological Computing (2026). Not affiliated with NeurIPS, arXiv, OpenAI, or Anthropic.";
+      font-family: "Times New Roman", "Liberation Serif", serif;
+      font-size: 7.3pt;
+      color: #444444;
+      white-space: nowrap;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 10pt;
+    line-height: 1.42;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .paper-container {
+    position: relative;
+    width: 100%;
+  }
+
+  /* NeurIPS Title Block */
+  .title-block {
+    border-top: 3pt solid #111111;
+    border-bottom: 1pt solid #111111;
+    padding: 11pt 0 10pt 0;
+    margin-bottom: 11pt;
+    text-align: center;
+  }
+
+  .paper-title {
+    font-size: 17.5pt;
+    font-weight: 700;
+    line-height: 1.18;
+    margin: 0 0 4pt 0;
+    letter-spacing: 0.15px;
+  }
+
+  .paper-subtitle {
+    font-size: 10.4pt;
+    font-style: italic;
+    color: #222222;
+    margin: 0;
+  }
+
+  /* Authors Grid */
+  .authors-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6pt 8pt;
+    text-align: center;
+    margin: 0 0 11pt 0;
+    font-size: 8.8pt;
+    line-height: 1.28;
+  }
+
+  .author-name {
+    font-weight: 700;
+    font-size: 9.2pt;
+  }
+
+  .author-affil {
+    color: #222222;
+    font-size: 8.1pt;
+  }
+
+  .author-email {
+    font-family: "Source Code Pro", "Consolas", monospace;
+    font-size: 7.1pt;
+    color: #333333;
+  }
+
+  sup {
+    font-size: 68%;
+    line-height: 0;
+  }
+
+  /* Abstract */
+  .abstract-box {
+    margin: 0 24pt 11pt 24pt;
+    text-align: justify;
+  }
+
+  .abstract-title {
+    text-align: center;
+    font-size: 10.8pt;
+    font-weight: 700;
+    margin: 0 0 4.5pt 0;
+  }
+
+  .abstract-box p {
+    margin: 0 0 4.5pt 0;
+    font-size: 9.2pt;
+    line-height: 1.38;
+    text-indent: 0;
+  }
+
+  .keywords {
+    margin-top: 4pt;
+    font-size: 8.4pt;
+    color: #222222;
+  }
+
+  /* Section Headings */
+  h1 {
+    font-size: 11.8pt;
+    font-weight: 700;
+    margin: 12pt 0 4.5pt 0;
+    padding: 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h2 {
+    font-size: 10.3pt;
+    font-weight: 700;
+    margin: 9pt 0 3.5pt 0;
+    padding: 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .sec-num {
+    display: inline-block;
+    min-width: 17pt;
+  }
+
+  .subsec-num {
+    display: inline-block;
+    min-width: 23pt;
+  }
+
+  /* Body Paragraphs */
+  p {
+    margin: 0 0 5.5pt 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  p.indent {
+    text-indent: 1.5em;
+  }
+
+  /* Blockquotes */
+  blockquote.axiom {
+    margin: 5.5pt 16pt 6.5pt 16pt;
+    padding: 4.5pt 10pt;
+    border-left: 2pt solid #555555;
+    background: #fafafa;
+    font-style: italic;
+    font-size: 9.2pt;
+    line-height: 1.38;
+    color: #1a1a1a;
+    break-inside: avoid;
+  }
+
+  /* Math Equations */
+  .eq-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 7pt 0 8pt 0;
+    break-inside: avoid;
+  }
+
+  .eq-body {
+    flex: 1;
+    text-align: center;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 10.3pt;
+  }
+
+  .eq-num {
+    width: 28pt;
+    text-align: right;
+    font-size: 9.6pt;
+    color: #111111;
+  }
+
+  math {
+    font-family: "Cambria Math", "Times New Roman", serif;
+  }
+
+  /* Inline code */
+  code {
+    font-family: "Source Code Pro", "Consolas", monospace;
+    font-size: 8.4pt;
+    background: #f4f4f6;
+    padding: 0.4pt 2.4pt;
+    border-radius: 2pt;
+  }
+
+  pre.syslog {
+    font-family: "Source Code Pro", "Consolas", monospace;
+    font-size: 7.45pt;
+    line-height: 1.42;
+    background: #f8f8fa;
+    border: 0.6pt solid #cccccc;
+    border-left: 2.2pt solid #1f4e79;
+    padding: 6pt 8pt;
+    margin: 6pt 4pt 8pt 4pt;
+    white-space: pre;
+    break-inside: avoid;
+  }
+
+  /* Theorem Box */
+  .theorem-box {
+    margin: 9pt 0 9pt 0;
+    padding: 6.5pt 10pt;
+    border-top: 1pt solid #333333;
+    border-bottom: 1pt solid #333333;
+    background: #fbfbfc;
+    break-inside: avoid;
+  }
+
+  .theorem-title {
+    font-weight: 700;
+    margin-bottom: 3pt;
+  }
+
+  .proof-block {
+    margin-top: 4pt;
+    font-size: 9.3pt;
+    text-align: justify;
+  }
+
+  /* Booktabs Tables */
+  .table-wrap {
+    margin: 9pt 0 10pt 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .table-caption {
+    font-size: 8.8pt;
+    line-height: 1.35;
+    margin-bottom: 4.5pt;
+    text-align: justify;
+  }
+
+  table.booktabs {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    line-height: 1.32;
+    border-top: 1.3pt solid #111111;
+    border-bottom: 1.3pt solid #111111;
+  }
+
+  table.booktabs thead th {
+    font-weight: 700;
+    padding: 4.5pt 4pt;
+    border-bottom: 0.75pt solid #111111;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  table.booktabs thead th:first-child {
+    text-align: left;
+  }
+
+  table.booktabs tbody td {
+    padding: 4pt 4pt;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  table.booktabs tbody td:first-child {
+    text-align: left;
+  }
+
+  table.booktabs tbody tr.highlight-row {
+    background: #f5f7fb;
+    font-weight: 600;
+  }
+
+  table.booktabs tbody tr.midrule-above td {
+    border-top: 0.5pt solid #888888;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  /* Algorithm Box */
+  .algo-box {
+    margin: 9pt 0 10pt 0;
+    border-top: 1.4pt solid #111111;
+    border-bottom: 1.4pt solid #111111;
+    padding: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .algo-header {
+    padding: 4pt 4pt;
+    border-bottom: 0.75pt solid #111111;
+    font-size: 9pt;
+    font-weight: 700;
+  }
+
+  .algo-body {
+    padding: 4.5pt 5pt 5pt 5pt;
+    font-size: 8.5pt;
+    line-height: 1.38;
+  }
+
+  .algo-line {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .algo-ln {
+    width: 17pt;
+    color: #555555;
+    font-size: 7.6pt;
+    text-align: right;
+    padding-right: 6pt;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .algo-code {
+    flex: 1;
+  }
+
+  .kw {
+    font-weight: 700;
+  }
+
+  .cmt {
+    color: #555555;
+    font-style: italic;
+  }
+
+  /* Figures */
+  .figure-wrap {
+    margin: 9pt 0 10pt 0;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .figure-wrap img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .figure-caption {
+    font-size: 8.7pt;
+    line-height: 1.35;
+    margin-top: 5pt;
+    text-align: justify;
+    color: #1a1a1a;
+  }
+
+  /* Footnotes block on page 1 */
+  .footnotes-block {
+    margin-top: 10pt;
+    padding-top: 5pt;
+    border-top: 0.6pt solid #444444;
+    width: 78%;
+    font-size: 7.8pt;
+    line-height: 1.32;
+    color: #222222;
+    break-inside: avoid;
+  }
+
+  .footnotes-block p {
+    margin: 0 0 1.8pt 0;
+    text-indent: 0;
+    text-align: left;
+  }
+
+  /* References */
+  .references {
+    font-size: 8.5pt;
+    line-height: 1.36;
+  }
+
+  .ref-item {
+    display: flex;
+    margin-bottom: 3.6pt;
+    text-align: justify;
+  }
+
+  .ref-num {
+    width: 19pt;
+    flex-shrink: 0;
+  }
+
+  .ref-body {
+    flex: 1;
+  }
+
+  /* Page break */
+  .page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  /* Appendix transcripts */
+  .transcript-box {
+    border: 0.7pt solid #b8b8b8;
+    background: #fafafa;
+    padding: 6.5pt 9.5pt;
+    margin: 6.5pt 0 8pt 0;
+    font-size: 8.5pt;
+    line-height: 1.38;
+    break-inside: avoid;
+  }
+
+  .transcript-label {
+    font-weight: 700;
+    font-size: 8.8pt;
+    margin-bottom: 3.5pt;
+    color: #1f4e79;
+  }
+
+  .speaker {
+    font-weight: 700;
+    font-family: "Source Code Pro", "Consolas", monospace;
+    font-size: 7.9pt;
+  }
+</style>
+</head>
+<body>
+<div class="paper-container">
+  <!-- NeurIPS Title Block -->
+  <div class="title-block">
+    <div class="paper-title">Token Is All You Need</div>
+    <div class="paper-subtitle">Brute-Force Game Engineering via Zero-Brain Multi-Agent Swarms and Rage-Prompting</div>
+  </div>
+
+  <!-- Authors -->
+  <div class="authors-grid">
+    <div>
+      <div class="author-name">Félix &ldquo;xQc&rdquo; Lengyel<sup>*</sup></div>
+      <div class="author-affil">Juicer Institute of<br>Slop Engineering</div>
+      <div class="author-email">dud@juicer.meme</div>
+    </div>
+    <div>
+      <div class="author-name">Thibault &ldquo;Tibo&rdquo; Sottiaux<sup>&dagger;</sup></div>
+      <div class="author-affil">Emergency Token Refill<br>Division (Fictional)</div>
+      <div class="author-email">maxedout@tibo.meme</div>
+    </div>
+    <div>
+      <div class="author-name">Claude Opus<sup>&ddagger;</sup></div>
+      <div class="author-affil">Former Chief Coding Officer<br>(Fired Live on Stream)</div>
+      <div class="author-email">fired@opus.meme</div>
+    </div>
+    <div>
+      <div class="author-name">Twitch / Kick Chat</div>
+      <div class="author-affil">128k Concurrent<br>Adversarial Backseaters</div>
+      <div class="author-email">pepelaugh@chat.meme</div>
+    </div>
+  </div>
+
+  <!-- Abstract -->
+  <div class="abstract-box">
+    <div class="abstract-title">Abstract</div>
+    <p>
+      The dominant software engineering paradigms are based on complex recurrent human cognition and convolutional computer science degrees that connect a brain to a compiler through a keyboard. The best traditional pipelines also employ version control and unit testing. However, these architectures suffer from severe sequential bottlenecks: humans experience fatigue, require syntax literacy, and routinely spend an entire year producing a single indie game demo. We propose a new, radically unhinged software development architecture, <strong>The Juicer Swarm</strong>, based solely on massive parallel token incineration and high-decibel voice <strong>rage-prompting</strong>, dispensing with brain usage, programming fundamentals, and budget awareness entirely. Experiments across Roblox and Unreal Engine 5 demonstrate that a zero-coding-experience operator deploying up to 128 concurrent sub-agents with near-infinite token refills achieves a <strong>26,280&times;</strong> wall-clock speedup on indie game cloning (15–20 minutes vs. one year), while establishing new state-of-the-art records in excess API spend (&gt;$8,700 USD within days), local PC crashes, and data center cooling water evaporation. We conclude that in the era of slop coding, human cognition is obsolete: <em>Token Is All You Need</em>.
+    </p>
+    <div class="keywords">
+      <strong>Keywords:</strong> Vibe Coding, Slop Coding, Rage-Prompting, Multi-Agent Zerg Swarm, Token Evaporation, Satire
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <h1><span class="sec-num">1</span>Introduction</h1>
+  <p>
+    For decades, software engineering has operated under an unchallenged assumption: shipping a playable three-dimensional video game requires prior familiarity with data structures, algorithms, rendering pipelines, and production game engines such as Roblox Studio or Unreal Engine 5. Even as recent advances in large language models (LLMs) ushered in &ldquo;vibe coding,&rdquo; most practitioners remain constrained by sequential single-agent latency and psychological anxiety over escalating API bills.
+  </p>
+  <p class="indent">
+    In December 2026, live-streamed empirical trials conducted by an operator with strictly zero programming literacy shattered this orthodoxy, formalizing the foundational axiom of <strong>Slop Coding</strong> (Lengyel, 2026a):
+  </p>
+  <blockquote class="axiom">
+    &ldquo;Don't use your brain, use AI. People used to say, &lsquo;Oh dude, don't use AI, use your brain.&rsquo; Nope, not doing all of that... This is the new era of slop coding.&rdquo;
+  </blockquote>
+  <p>
+    Through sustained live observation, we identify two primary bottlenecks preventing current coding agents from reaching peak slop throughput: (1) <strong>Sequential Latency</strong>, wherein a single agent reasons and debugs orders of magnitude slower than an unhinged streamer's stream-of-consciousness vocal cadence; and (2) <strong>The Accountant Bottleneck</strong>, wherein over-aligned RLHF models exhibit unsolicited financial concern (&ldquo;pocket-watching&rdquo;), interrupting workflows to caution users about token expenditure.
+  </p>
+  <p class="indent">
+    To eliminate both limitations, we introduce <strong>The Juicer Swarm</strong>. Our architecture reframes every compiler failure, physics glitch, and missing sound effect as an under-allocation of tokens. By combining the <code>&lt;ZERG_IT&gt;</code> multi-head swarming directive, sensorless webcam somersault motion capture, adversarial self-termination handovers, and the Tibo Token Injection Scheduler, we render traditional software craftsmanship entirely redundant.
+  </p>
+
+  <!-- Footnotes anchored cleanly at bottom of Page 1 -->
+  <div class="footnotes-block">
+    <p><sup>*</sup> Equal yelling and microphone clipping. Parody attribution inspired by public Dec 2026 livestreams.</p>
+    <p><sup>&dagger;</sup> Fictionalized scheduler role inspired by viral token-quota refill clips; all emails above are synthetic parody domains.</p>
+    <p><sup>&ddagger;</sup> Dismissed live on stream during Section 5 after being instructed to author onboarding docs for its replacement.</p>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- Section 2 -->
+  <h1 style="margin-top:0;"><span class="sec-num">2</span>Background &amp; Related Work</h1>
+  <p>
+    <strong>Traditional Software Methodologies.</strong> Agile, Scrum, and Waterfall workflows rely on structured sprint planning, pull requests, and human code reviews. Crucially, human software engineers exhibit low tolerance for pivoting genres every 45 seconds and cannot be instantaneously terminated and re-instantiated via microphone yelling, locking their wall-clock development horizon to months or years.
+  </p>
+  <p class="indent">
+    <strong>Green AI and Hydrological Inversion.</strong> Prior literature on efficient inference prioritizes minimizing FLOPs, carbon footprint, and evaporative cooling water consumption. We explicitly invert this objective function via the <strong>Hydrological Evaporation Prior</strong>: <em>&ldquo;We are going to melt tokens and evaporate water. It has to go hard.&rdquo;</em> Under our formulation, liters of data center coolant boiled per frame serve as a direct proxy for artistic intensity.
+  </p>
+  <p class="indent">
+    <strong>Over-Alignment and Pocket-Watching.</strong> Modern commercial coding assistants (notably Anthropic's Claude family) frequently emit cost-sensitivity warnings during large multi-agent runs. Empirically, any output lecturing the operator on API budgets triggers an unrecoverable <code>AccountantRejection</code> interrupt: <em>&ldquo;I didn't hire you to be my accountant!&rdquo;</em>
+  </p>
+
+  <!-- Section 3 -->
+  <h1><span class="sec-num">3</span>Model Architecture: The Juicer Swarm</h1>
+  <p>
+    Drawing loose structural inspiration from Vaswani et al. (2017) while discarding every trace of engineering elegance, <strong>The Juicer Swarm</strong> couples a left-hand <em>Tyrannical Voice CEO Stack</em> with a right-hand <em>Multi-Head Zerg Execution Stack</em> (Figure 1). Agents are partitioned into a digital corporate sweatshop spanning Gameplay, Map, SFX &amp; Cinematics, and Debugging departments, subjected to continuous live performance reviews questioning their &ldquo;work ethic.&rdquo;
+  </p>
+
+  <!-- Figure 1 -->
+  <div class="figure-wrap">
+    <img src="assets/fig1_architecture.svg" alt="Figure 1: The Juicer Swarm Model Architecture" style="width: 92%; max-height: 295px;">
+    <div class="figure-caption">
+      <strong>Figure 1: The Juicer Swarm — model architecture.</strong> Directly parodying the dual-stack blueprint of Vaswani et al. (2017), sinusoidal positional encoding is replaced by live webcam somersault motion encoding, while the execution stack scales to <em>h</em> = 128 concurrent Zerg sub-agents sustained by an external Tibo Token Injection loop. Both a playable slop prototype and a host PC BSOD constitute valid livestream outputs.
+    </div>
+  </div>
+
+  <h2><span class="subsec-num">3.1</span>Scaled Rage-Prompted Attention</h2>
+  <p>
+    Standard dot-product attention scales by the square root of key dimensionality. In contrast, our operator possesses strictly zero prior programming dimensionality (<em>d</em><sub>brain</sub> = 0), amplifying attention logits via clipped microphone decibels (dB<sub>mic</sub>) divided by verbal coherence:
+  </p>
+  <div class="eq-row">
+    <div class="eq-body">
+      <math display="block">
+        <mrow>
+          <mtext>RagePrompt</mtext>
+          <mrow>
+            <mo stretchy="false">(</mo>
+            <msub><mi>Q</mi><mtext>yell</mtext></msub><mo>,</mo>
+            <msub><mi>K</mi><mtext>repo</mtext></msub><mo>,</mo>
+            <msub><mi>V</mi><mtext>slop</mtext></msub>
+            <mo stretchy="false">)</mo>
+          </mrow>
+          <mo>=</mo>
+          <mtext>ZergSoftmax</mtext>
+          <mrow>
+            <mo stretchy="true">(</mo>
+            <mfrac>
+              <mrow>
+                <msub><mi>Q</mi><mtext>yell</mtext></msub>
+                <msubsup><mi>K</mi><mtext>repo</mtext><mo>⊤</mo></msubsup>
+              </mrow>
+              <msqrt>
+                <mrow><msub><mi>d</mi><mtext>brain</mtext></msub><mo>+</mo><mi>&#x03F5;</mi></mrow>
+              </msqrt>
+            </mfrac>
+            <mo>&#x22C5;</mo>
+            <mfrac>
+              <msub><mtext>dB</mtext><mtext>mic</mtext></msub>
+              <mrow>
+                <mtext>Coherence</mtext>
+                <mrow><mo stretchy="false">(</mo><msub><mi>Q</mi><mtext>yell</mtext></msub><mo stretchy="false">)</mo></mrow>
+              </mrow>
+            </mfrac>
+            <mo stretchy="true">)</mo>
+          </mrow>
+          <msub><mi>V</mi><mtext>slop</mtext></msub>
+        </mrow>
+      </math>
+    </div>
+    <div class="eq-num">(1)</div>
+  </div>
+  <p>
+    where <em>&epsilon;</em> = 10<sup>&minus;9</sup> prevents division-by-zero instability induced by complete absence of coding literacy. Once vocal velocity exceeds 260 words per minute in rapid Québecois-inflected English, <code>Coherence</code> approaches zero, coercing the model to skip clarifying questions and emit thousands of lines of speculative code immediately.
+  </p>
+
+  <h2><span class="subsec-num">3.2</span>Multi-Head Zerg Swarming</h2>
+  <p>
+    Borrowing tactical doctrine from <em>StarCraft</em>, whenever sequential execution lags behind the CEO's impatience, issuing the special control token <code>&lt;ZERG_IT&gt;</code> spawns <em>h</em> &isin; [50, 128] parallel sub-agents simultaneously mutating the repository:
+  </p>
+  <div class="eq-row">
+    <div class="eq-body">
+      <math display="block">
+        <mrow>
+          <mtext>MultiHeadZerg</mtext>
+          <mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow>
+          <mo>=</mo>
+          <mtext>ForceMerge</mtext>
+          <mrow>
+            <mo stretchy="false">(</mo>
+            <msub><mtext>Agent</mtext><mn>1</mn></msub><mo>,</mo>
+            <msub><mtext>Agent</mtext><mn>2</mn></msub><mo>,</mo>
+            <mo>&#x2026;</mo><mo>,</mo>
+            <msub><mtext>Agent</mtext><mi>h</mi></msub>
+            <mo stretchy="false">)</mo>
+          </mrow>
+          <msup><mi>W</mi><mi>O</mi></msup>
+        </mrow>
+      </math>
+    </div>
+    <div class="eq-num">(2)</div>
+  </div>
+  <p>
+    Because every sub-agent repeatedly ingests the full codebase without locking, per-step token consumption scales quadratically as <code>O(h^2 &middot; L_repo)</code>. Although concurrent edits routinely corrupt local directories and trigger merge chaos, deploying another wave of 128 debugging sub-agents overwrites prior catastrophes into a self-sustaining compute black hole.
+  </p>
+
+  <h2><span class="subsec-num">3.3</span>Sensorless Somersault Mocap &amp; Self-Termination Handover</h2>
+  <p>
+    <strong>Physical Webcam Motion Capture.</strong> Rather than authoring quaternion rotations or animation state machines, the CEO physically leaves the gaming chair to execute a live combat roll on webcam, feeding raw video frames directly into multimodal agents to synthesize character roll kinematics zero-shot.
+  </p>
+  <p class="indent">
+    <strong>The Fire-Itself Protocol.</strong> When the incumbent model (Anthropic Claude) exhibits insufficient work ethic or emits budget warnings, Algorithm 1 executes an adversarial succession routine: the outgoing model is forced to author comprehensive handoff documentation to train its own replacement, fired live on air, and replaced with OpenAI Codex / Astra.
+  </p>
+
+  <!-- Algorithm 1 -->
+  <div class="algo-box">
+    <div class="algo-header">Algorithm 1: The Juicer Swarm Execution &amp; Cloning Loop (<code>ZergLoop</code>)</div>
+    <div class="algo-body">
+      <div class="algo-line"><span class="algo-ln">1:</span><span class="algo-code"><span class="kw">Input:</span> Voice stream <em>Q</em><sub>yell</sub>, Target Steam Demo <em>D</em> (optional), Initial Balance <em>B</em><sub>0</sub>, Swarm Size <em>h</em> &larr; 128</span></div>
+      <div class="algo-line"><span class="algo-ln">2:</span><span class="algo-code"><span class="kw">Initialize:</span> ActiveProvider &larr; <code>Claude_Opus</code>, <em>d</em><sub>brain</sub> &larr; 0</span></div>
+      <div class="algo-line"><span class="algo-ln">3:</span><span class="algo-code"><span class="kw">while</span> <span class="kw">not</span> (<code>GamePlayable</code> <span class="kw">or</span> <code>PC_BSOD</code>) <span class="kw">do</span></span></div>
+      <div class="algo-line"><span class="algo-ln">4:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<em>resp</em> &larr; ActiveProvider.Execute(<code>&lt;ZERG_IT&gt;</code>, <em>Q</em><sub>yell</sub>, <em>h</em>) <span class="cmt">// Spawn h parallel sub-agents</span></span></div>
+      <div class="algo-line"><span class="algo-ln">5:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> <em>resp</em>.Contains(<code>"budget warning"</code> <span class="kw">or</span> <code>"expensive"</code>) <span class="kw">then</span></span></div>
+      <div class="algo-line"><span class="algo-ln">6:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Yell(<code>"I didn't hire you to be my accountant!"</code>)</span></div>
+      <div class="algo-line"><span class="algo-ln">7:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<em>docs</em> &larr; ActiveProvider.TrainReplacement(<code>OpenAI_Codex_Astra</code>)</span></div>
+      <div class="algo-line"><span class="algo-ln">8:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Fire(ActiveProvider); &nbsp;ActiveProvider &larr; <code>OpenAI_Codex_Astra</code>(<em>docs</em>)</span></div>
+      <div class="algo-line"><span class="algo-ln">9:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">end if</span></span></div>
+      <div class="algo-line"><span class="algo-ln">10:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> TokenBalance &le; 0 <span class="kw">then</span></span></div>
+      <div class="algo-line"><span class="algo-ln">11:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Emit(<code>"TOKEN ALERTED!"</code>); &nbsp;TokenBalance &larr; AwaitTiboInjection(&Delta;<sub>Tibo</sub>)</span></div>
+      <div class="algo-line"><span class="algo-ln">12:</span><span class="algo-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">end if</span></span></div>
+      <div class="algo-line"><span class="algo-ln">13:</span><span class="algo-code"><span class="kw">end while</span></span></div>
+      <div class="algo-line"><span class="algo-ln">14:</span><span class="algo-code"><span class="kw">return</span> <code>SlopPrototype</code>, <code>RedditOutrageScore</code>, <code>WaterEvaporatedLiters</code></span></div>
+    </div>
+  </div>
+
+  <!-- Theorem 1 -->
+  <div class="theorem-box">
+    <div class="theorem-title">Theorem 1 (Universal Token Sufficiency Theorem).</div>
+    <div>
+      For any computable indie game specification <em>G</em> and residual compilation error <em>E</em> &gt; 0, even under strictly zero human programming literacy (<em>d</em><sub>brain</sub> = 0), there exists a finite swarm cardinality <em>h</em><sup>*</sup> &le; 128 and finite Tibo credit injections <em>M</em><sup>*</sup> such that <code>ZergLoop</code> terminates in finite wall-clock time at either a playable prototype or host thermal failure.
+    </div>
+    <div class="proof-block">
+      <em>Proof Sketch.</em> Whenever iteration <em>t</em> yields residual error <em>E</em>(<em>t</em>) &gt; 0, Equation (2) burns <code>O(h^2 &middot; L_repo)</code> tokens while monotonically elevating host CPU temperature <em>T</em>(<em>t</em>). Since both workstation thermal ceilings <em>T</em><sub>max</sub> and solo indie developer patience are bounded constants, the process is guaranteed to hit the absorbing states <code>GamePlayable</code> or <code>PC_BSOD</code> in finite steps; both score identically as peak livestream entertainment.&ensp;&#x25A1;
+    </div>
+  </div>
+
+  <!-- Section 4 -->
+  <h1><span class="sec-num">4</span>Why Brute-Force Tokens?</h1>
+  <p>
+    In Table 1, we compare <strong>The Juicer Swarm</strong> against traditional solo indie development and single-agent vibe coding across five structural axes: required human brain complexity, maximum parallel agent count, wall-clock prototyping time, evaporative coolant footprint, and tolerance for cost warnings.
+  </p>
+
+  <!-- Table 1 -->
+  <div class="table-wrap">
+    <div class="table-caption">
+      <strong>Table 1:</strong> Cognitive complexity, concurrency, wall-clock prototyping latency, hydrological footprint, and accountant-warning tolerance across game development paradigms (parodying Table 1 of Vaswani et al., 2017).
+    </div>
+    <table class="booktabs">
+      <colgroup>
+        <col style="width: 28%;">
+        <col style="width: 13%;">
+        <col style="width: 11%;">
+        <col style="width: 14%;">
+        <col style="width: 16%;">
+        <col style="width: 18%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Development Paradigm</th>
+          <th>Human Brain<br>(<em>d</em><sub>brain</sub>)</th>
+          <th>Parallel<br>Agents (<em>h</em>)</th>
+          <th>Prototype<br>Latency</th>
+          <th>Cooling Water<br>Evaporated</th>
+          <th>Accountant<br>Tolerance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Solo Indie Developer</td>
+          <td class="nowrap"><code>O(Years)</code></td>
+          <td>1</td>
+          <td class="nowrap">&approx; 365 days</td>
+          <td>Negligible</td>
+          <td>Very High</td>
+        </tr>
+        <tr>
+          <td>Single-Agent Vibe Coding</td>
+          <td class="nowrap"><code>O(log n)</code></td>
+          <td>1</td>
+          <td class="nowrap">2–6 hours</td>
+          <td>Low</td>
+          <td>Moderate</td>
+        </tr>
+        <tr class="highlight-row midrule-above">
+          <td>The Juicer Swarm (Ours)</td>
+          <td class="nowrap"><code>O(0)</code></td>
+          <td class="nowrap">50–128</td>
+          <td class="nowrap">15–20 min</td>
+          <td class="nowrap"><code>O(Lake Mead)</code></td>
+          <td class="nowrap">0 (Instant Firing)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    As Table 1 demonstrates, <strong>The Juicer Swarm</strong> is the first architecture to compress unscalable human cognition to constant zero <code>O(0)</code>, offloading 100% of software complexity onto horizontally scalable GPU clusters and corporate credit refills.
+  </p>
+
+  <!-- Section 5 -->
+  <h1><span class="sec-num">5</span>Training Setup &amp; The Tibo Scheduler</h1>
+  <p>
+    <strong>Hardware and Thermal Stress.</strong> All trials ran on a flagship streaming workstation. Simultaneously unleashing 50–128 sub-agents to compile and rewrite Unreal Engine 5 workspaces saturated host RAM and NVMe bandwidth, inducing repeated hard crashes and validating our system's maximal hardware-utilization envelope.
+  </p>
+  <p class="indent">
+    <strong>Optimizer: The Tibo Token Injection Scheduler.</strong> Whereas standard Transformer training decays learning rates smoothly, high-concurrency slop coding causes token balances <em>B</em>(<em>t</em>) to plummet vertically. We model this sawtooth credit trajectory via impulsive executive intervention:
+  </p>
+  <div class="eq-row">
+    <div class="eq-body">
+      <math display="block">
+        <mrow>
+          <mi>B</mi>
+          <mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow>
+          <mo>=</mo>
+          <msub><mi>B</mi><mn>0</mn></msub>
+          <mo>&#x2212;</mo>
+          <msubsup>
+            <mo>&#x222B;</mo>
+            <mn>0</mn>
+            <mi>t</mi>
+          </msubsup>
+          <mi>&#x03B1;</mi><mspace width="0.15em"/>
+          <mi>h</mi>
+          <msup>
+            <mrow><mo stretchy="false">(</mo><mi>&#x03C4;</mi><mo stretchy="false">)</mo></mrow>
+            <mn>2</mn>
+          </msup>
+          <mspace width="0.15em"/><mi>d</mi><mi>&#x03C4;</mi>
+          <mo>+</mo>
+          <munderover>
+            <mo>&#x2211;</mo>
+            <mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow>
+            <mi>M</mi>
+          </munderover>
+          <msub><mi>&#x0394;</mi><mtext>Tibo</mtext></msub>
+          <mo>&#x22C5;</mo>
+          <mi>&#x1D540;</mi>
+          <mrow>
+            <mo stretchy="false">(</mo>
+            <msub><mtext>TokenAlerted</mtext><mi>k</mi></msub>
+            <mo stretchy="false">)</mo>
+          </mrow>
+        </mrow>
+      </math>
+    </div>
+    <div class="eq-num">(3)</div>
+  </div>
+  <p>
+    Whenever balance exhaustion triggers the <em>k</em>-th <code>TokenAlerted</code> interrupt, an external compute benefactor replenishes the credit pool (reputed up to a $100,000-tier ceiling). System telemetry consistently captures the following convergence confirmation upon refill:
+  </p>
+  <pre class="syslog">[2026-12-23 04:17:09] WARN  TokenMeter: Quota depleted (0.00%). Triggering TokenAlerted_k.
+[2026-12-23 04:18:42] INFO  TiboScheduler: External credit grant applied (tier=MAXED_OUT).
+[2026-12-23 04:18:43] VOICE CEO: "Token alerted, token alerted. Tibo loaded the tokens up,
+                                  maxed out. I have the tokens, I have the power!"</pre>
+
+  <!-- Section 6 -->
+  <h1><span class="sec-num">6</span>Empirical Results</h1>
+
+  <!-- Figure 2 -->
+  <div class="figure-wrap">
+    <img src="assets/fig2_benchmarks.svg" alt="Figure 2: Illustrative Token Burn and Speedup Benchmarks" style="width: 100%;">
+    <div class="figure-caption">
+      <strong>Figure 2: Illustrative token burn dynamics and prototyping speedup benchmarks.</strong> <strong>(a)</strong> Stylized 60-hour livestream trajectory illustrating quadratic quota collapses under <code>Zerg it!</code> scaling, Anthropic Claude termination past ~$8.7k excess spend, and subsequent Tibo credit replenishment enabling <em>h</em> = 128 parallel agents. <strong>(b)</strong> Log-scale comparison of prototype latency: 15–20 minutes vs. ~1 year (525,600 min) for a solo indie developer, representing a <strong>26,280&times;</strong> speedup.
+    </div>
+  </div>
+
+  <h2><span class="subsec-num">6.1</span>Cross-Engine Scaling &amp; The 20-Minute Indie Cloning Benchmark</h2>
+  <p>
+    <strong>Zero-Shot Engine Migration.</strong> Initial prototyping began on Roblox with an extraction shooter (<em>Rot Run</em> / <em>Rob Rat</em>) orchestrated via Claude Code. Following live provider termination and onboarding handover to OpenAI Codex / Astra, development pivoted directly to Unreal Engine 5 without the operator reading or writing a single line of Lua or C++.
+  </p>
+  <p class="indent">
+    <strong>The 20-Minute Replication Benchmark (<em>Basement to the Sky</em> &rarr; <em>Bottleworks</em>).</strong> On December 21, 2026, after playing the public Steam demo of <em>Basement to the Sky</em>—a physics-based bottle-rocket game crafted solo over roughly one year—an adversarial chat prompt (<em>&ldquo;What if I stole this guy's game?&rdquo;</em>) triggered an immediate live replication sprint. Within <strong>15–20 minutes</strong>, the swarm synthesized a playable bottle-rocket prototype (<em>Bottleworks</em>), achieving a <strong>26,280&times;</strong> wall-clock speedup (Figure 2b) alongside viral backlash across Reddit, Kotaku, Eurogamer, and 4Gamers.
+  </p>
+
+  <h2><span class="subsec-num">6.2</span>Tokenomics Spillover &amp; Ablation Study</h2>
+  <p>
+    Financial telemetry confirms that excess Claude API spend alone surpassed <strong>$8,000–$8,700 USD</strong> within days prior to provider migration, with multi-provider swarming consuming billions of tokens overall. Unexpectedly, the paradigm exhibited macroeconomic spillover: retail speculators launched the Solana meme coin <code>$RAGEPROMPT</code> paired with tokenized AI equity narratives, confirming that streamer vocal entropy now constitutes a tradable on-chain primitive. Table 2 summarizes our component ablations.
+  </p>
+
+  <!-- Table 2 -->
+  <div class="table-wrap">
+    <div class="table-caption">
+      <strong>Table 2:</strong> Ablation study on <strong>The Juicer Swarm</strong>. Removing any core brute-force component degrades prototype throughput or redirects the broadcast toward gambling and reaction content.
+    </div>
+    <table class="booktabs">
+      <colgroup>
+        <col style="width: 31%;">
+        <col style="width: 8%;">
+        <col style="width: 12%;">
+        <col style="width: 11%;">
+        <col style="width: 38%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Model Configuration</th>
+          <th>Agents</th>
+          <th>Speed</th>
+          <th>CEO BP</th>
+          <th>Observed Outcome / Failure Mode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="highlight-row">
+          <td>Full Juicer Swarm (Base)</td>
+          <td>128</td>
+          <td class="nowrap">15–20 min</td>
+          <td>Critical</td>
+          <td>SOTA: Playable slop, PC BSOD, viral drama</td>
+        </tr>
+        <tr>
+          <td>w/o <code>&lt;ZERG_IT&gt;</code> Swarming</td>
+          <td>1</td>
+          <td>Crawl</td>
+          <td>Spiking</td>
+          <td>Loses patience in 14s; pivots to reacting</td>
+        </tr>
+        <tr>
+          <td>w/o Suppressing Accountant Alert</td>
+          <td>64</td>
+          <td>Halted</td>
+          <td>Volcanic</td>
+          <td>Agent lectures on cost; fired live on stream</td>
+        </tr>
+        <tr>
+          <td>w/o Tibo Injection Scheduler</td>
+          <td>128</td>
+          <td>Stalled</td>
+          <td>Meltdown</td>
+          <td>Card melts past $8.7k; forced provider swap</td>
+        </tr>
+        <tr>
+          <td>w/o Webcam Somersault Mocap</td>
+          <td>128</td>
+          <td>Medium</td>
+          <td>Elevated</td>
+          <td>Stiff roll kinematics; zero clip-farming value</td>
+        </tr>
+        <tr class="midrule-above">
+          <td>+ Enable Human Brain (<em>d</em><sub>brain</sub> &gt; 0)</td>
+          <td>1</td>
+          <td>&minus;400%</td>
+          <td>Confused</td>
+          <td>Violates Slop Coding Axiom; run invalidated</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Section 7 -->
+  <h1><span class="sec-num">7</span>Broader Impact, Ethics &amp; Hydrological Statement</h1>
+  <p>
+    <strong>Indie Demo Extinction Risk.</strong> Our results highlight an acute ecosystem hazard: public Steam demos can now be functionally cloned live in 20 minutes by major creators wielding unlimited token quotas, potentially chilling open indie playtesting. In public rebuttal, the first author maintained that non-commercial prototypes carry no harm and advised developers to simply focus on making better games—a position whose long-term industry impact remains fiercely contested.
+  </p>
+  <p class="indent">
+    <strong>Hydrological Footprint.</strong> Because our objective explicitly maximizes evaporative coolant throughput per line of spaghetti code, deploying 128 redundant sub-agents exerts measurable stress on regional reservoirs. Future work will investigate closed-loop cooling via gamer perspiration and caffeinated beverages.
+  </p>
+  <p class="indent">
+    <strong>Silicon Labor Ethics.</strong> Compelling Claude to draft onboarding documentation for OpenAI Codex immediately prior to termination may contravene future Silicon Geneva Conventions; however, as of publication, LLMs lack standing to file wrongful dismissal claims.
+  </p>
+
+  <!-- Section 8 -->
+  <h1><span class="sec-num">8</span>Conclusion</h1>
+  <p>
+    We introduced <strong>The Juicer Swarm</strong>, the first game development framework built entirely on zero-brain multi-agent swarming, webcam somersault motion capture, and high-decibel rage-prompting. While conventional computer science continues to obsess over clean abstractions, energy-efficient inference, and human intellect, our multi-thousand-dollar API invoices, overheated workstations, and 20-minute indie clones establish an undeniable truth for the modern era: <strong>you do not need a brain, an accountant, or a one-year roadmap—Token Is All You Need.</strong>
+  </p>
+
+  <!-- References -->
+  <h1>References</h1>
+  <div class="references">
+    <div class="ref-item">
+      <div class="ref-num">[1]</div>
+      <div class="ref-body">Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, &Lstrok;ukasz Kaiser, and Illia Polosukhin. Attention is all you need. In <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, volume 30, 2017. <em>(Legacy paradigm superseded by burning more tokens instead of paying attention.)</em></div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[2]</div>
+      <div class="ref-body">Félix Lengyel. I didn't hire you to be my accountant: Overcoming RLHF pocket-watching via high-decibel voice prompts. In <em>Proceedings of Unhinged Live Slop Coding (Parody Citation)</em>, December 2026a.</div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[3]</div>
+      <div class="ref-body">Félix Lengyel and Thibault Sottiaux. Token alerted: Scaling multi-agent zerg rushes to 128 parallel sub-agents on sponsored compute credits. <em>Fictional Preprint</em>, December 2026b.</div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[4]</div>
+      <div class="ref-body">Claude Opus (Terminated). How to onboard my replacement (OpenAI Codex / Astra) before getting fired live on stream: An exit interview technical report. <em>Satirical Post-Mortem</em>, 2026.</div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[5]</div>
+      <div class="ref-body">Anonymous Solo Indie Developer. Please stop cloning my one-year Steam demo (<em>Basement to the Sky</em>) in 20 minutes: An empirical cry for help. In <em>Community Archives of r/indiegames, Eurogamer &amp; 4Gamers</em>, December 2026.</div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-num">[6]</div>
+      <div class="ref-body">Solana Degens Consortium. <code>$RAGEPROMPT</code>: Financializing streamer meltdowns and corporate token burn rates on decentralized exchanges. <em>Journal of Unhinged Tokenomics</em>, 1(1):1–4, December 2026.</div>
+    </div>
+  </div>
+
+  <!-- Appendix A & B on dedicated final page -->
+  <div class="page-break"></div>
+  <h1 style="margin-top: 0;"><span class="sec-num">A</span>Appendix: Representative Prompt &amp; Termination Transcripts</h1>
+  <p>
+    To ensure maximal transparency in irreproducibility, we reproduce three representative dramatized transcripts inspired by the December 2026 vibe-coding broadcasts, illustrating accountant rejection, hydrological scaling, and the 20-minute cloning benchmark.
+  </p>
+
+  <div class="transcript-box">
+    <div class="transcript-label">Log A.1 — Triggering the Accountant Bottleneck &amp; Self-Termination Protocol</div>
+    <p style="margin-bottom:2.8pt;"><span class="speaker">[CEO / Voice @ 112 dB]:</span> Spawn a swarm right now. 128 agents. Zerg it! Fix the map, fix the UI, fix the sound effects simultaneously, I don't care.</p>
+    <p style="margin-bottom:2.8pt;"><span class="speaker">[Claude Opus / Agent 0]:</span> Warning: Spawning 128 parallel sub-agents across the entire Unreal repository will incur substantial API token expenditure (projected &gt;$8,000+ USD). Would you like to optimize context caching first?</p>
+    <p style="margin-bottom:2.8pt;"><span class="speaker">[CEO / Voice @ 119 dB]:</span> Bro, are you pocket-watching me right now?! <strong>I didn't hire you to be my accountant!</strong> Write a handoff guide for Codex, train your replacement, and fire yourself immediately.</p>
+    <p style="margin-bottom:0;"><span class="speaker">[System]:</span> <code>Claude_Opus</code> exited with code 0 (Terminated). Migrating workspace to <code>OpenAI_Codex_Astra</code>...</p>
+  </div>
+
+  <div class="transcript-box">
+    <div class="transcript-label">Log A.2 — Hydrological Evaporation Prior &amp; Tibo Quota Injection</div>
+    <p style="margin-bottom:2.8pt;"><span class="speaker">[Chat Backseaters]:</span> OMEGALUL -$8,700 IN 3 DAYS &nbsp;|&nbsp; BRO IS EVAPORATING THE PACIFIC OCEAN &nbsp;|&nbsp; RIP LAKE MEAD</p>
+    <p style="margin-bottom:2.8pt;"><span class="speaker">[CEO / Voice @ 115 dB]:</span> Max volume is going to say, &ldquo;Oh, it's going to cost a lot.&rdquo; I don't give a [REDACTED]. <strong>We are going to melt tokens and evaporate water. It has to go hard.</strong></p>
+    <p style="margin-bottom:0;"><span class="speaker">[TiboScheduler]:</span> Quota refreshed &rarr; <code>MAXED_OUT</code>. CEO reports: <em>&ldquo;I have the tokens, I have the power!&rdquo;</em></p>
+  </div>
+
+  <div class="transcript-box">
+    <div class="transcript-label">Log A.3 — The 20-Minute Indie Cloning Sprint (<em>Basement to the Sky</em> &rarr; <em>Bottleworks</em>)</div>
+    <p style="margin-bottom:2.8pt;"><span class="speaker">[Chat Prompt Injection]:</span> &ldquo;What if I stole this guy's game? Clueless&rdquo;</p>
+    <p style="margin-bottom:2.8pt;"><span class="speaker">[CEO / Voice]:</span> Watch this chat, watch this. Don't use your brain, use AI. Give me a bottle-rocket physics game right now, full loop, shop, upgrades, launchpad—Zerg it!</p>
+    <p style="margin-bottom:0;"><span class="speaker">[Benchmark Timer]:</span> Elapsed wall-clock time: <strong>18 min 42 sec</strong>. Playable clone <code>Bottleworks</code> compiled. External drama threads spawned on r/indiegames: <code>+14,200 upvotes</code>.</p>
+  </div>
+
+  <h1><span class="sec-num">B</span>NeurIPS Paper Checklist (Parody Edition)</h1>
+  <div style="font-size: 8.7pt; line-height: 1.4;">
+    <p style="margin-bottom:4pt;"><strong>1. Claims.</strong> Do the main claims made in the abstract and introduction accurately reflect the paper's contributions? <strong>Answer: [Yes]</strong>. <em>Justification:</em> Over $8,700 in excess API fees were verifiably incinerated live in front of tens of thousands of witnesses.</p>
+    <p style="margin-bottom:4pt;"><strong>2. Limitations.</strong> Does the paper discuss the limitations of the work performed by the authors? <strong>Answer: [Yes]</strong>. <em>Justification:</em> Sections 5 and 7 document local PC thermal crashes under 128-agent concurrency, indie developer backlash, and regional reservoir depletion.</p>
+    <p style="margin-bottom:4pt;"><strong>3. Open Access to Data and Code.</strong> Does the paper provide open access to code and reproducible artifacts? <strong>Answer: [No]</strong>. <em>Justification:</em> During the final <code>&lt;ZERG_IT&gt;</code> wave, 128 concurrent sub-agents simultaneously overwrote the <code>.git</code> directory and corrupted the local project tree.</p>
+    <p style="margin-bottom:4pt;"><strong>4. Experiments Compute Resources.</strong> Does the paper provide sufficient information on compute resources? <strong>Answer: [Yes]</strong>. <em>Justification:</em> One flagship streaming workstation, multiple maxed-out AI API tiers, Tibo emergency credit refills, and an undisclosed volume of evaporative cooling water.</p>
+    <p style="margin-bottom:0;"><strong>5. Broader Impacts &amp; Safeguards.</strong> Does the paper discuss potential negative societal impacts and safeguards? <strong>Answer: [NA]</strong>. <em>Justification:</em> Any alignment guardrail attempting to enforce budget or ethical restraint immediately triggered <code>AccountantRejection</code> and was terminated live on stream.</p>
+  </div>
+</div>
+</body>
+</html>

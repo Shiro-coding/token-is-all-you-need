@@ -1,0 +1,129 @@
+% Overleaf-ready XeLaTeX source for: Token Is All You Need
+% Compile with XeLaTeX (for Traditional Chinese via xeCJK)
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{geometry}
+\geometry{a4paper, top=22mm, bottom=23mm, left=25mm, right=25mm}
+
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK TC}
+\setmainfont{Times New Roman}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{fancyhdr}
+
+\newtheorem{theorem}{Theorem}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\cfoot{\thepage}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \cfoot{\scriptsize Satire / Parody Preprint --- Fictional Workshop on Unhinged Vibe Coding \& Hydrological Computing (2026). Not affiliated with NeurIPS, arXiv, OpenAI, or Anthropic.}
+}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+\noindent\rule{\linewidth}{3pt}
+\begin{center}
+  {\LARGE\bfseries Token Is All You Need}\\[5pt]
+  {\large\bfseries 論無腦多代理蜂群與咆哮式提示之暴力遊戲開發典範}
+\end{center}
+\noindent\rule{\linewidth}{1pt}
+
+\vspace{8pt}
+\begin{center}
+\begin{tabular}{cccc}
+  \textbf{F\'elix ``xQc'' Lengyel}\thanks{Equal yelling and microphone clipping.} &
+  \textbf{Thibault ``Tibo'' Sottiaux}\thanks{Provided emergency backend token quota refills.} &
+  \textbf{Claude Opus}\thanks{Fired live on stream after training its own replacement.} &
+  \textbf{Twitch / Kick Chat} \\
+  \footnotesize Juicer Institute of Slop Eng. &
+  \footnotesize Token Refill Div., OpenAI &
+  \footnotesize Anthropic (Fired) &
+  \footnotesize 128k Backseaters \\
+  \texttt{\scriptsize dud@juicer.meme} &
+  \texttt{\scriptsize maxedout@token-refill.meme} &
+  \texttt{\scriptsize accountant@fired-staff.meme} &
+  \texttt{\scriptsize pepelaugh@chat.meme}
+\end{tabular}
+\end{center}
+
+\begin{abstract}
+主流的軟體工程與遊戲開發架構長期依賴複雜的遞迴人類思考（Recurrent Human Cognition）與卷積式資工學位（Convolutional CS Degrees），並透過編碼器—除錯器管線連接鍵盤與大腦。然而，此類傳統架構存在顯著的序列瓶頸：人類會疲勞、必須學習程式語法，且通常耗時一年才能釋出一款獨立遊戲試玩版。本論文提出一種全新的極簡暴力軟體開發架構——\textbf{The Juicer Swarm（榨汁機蜂群）}，完全摒棄「動腦（Brain Usage）」、「程式設計基礎」與「預算控管（Pocket-Watching）」，\textbf{僅依賴極大規模的並行 Token 燃燒與高分貝語音咆哮（Rage-Prompting）}。實驗結果顯示，零程式基礎的操作者在調用高達 128 個並行子代理（Sub-agents）與近乎無限的 Token 配額下，可在 Roblox 與 Unreal Engine 5 之間無縫遷移，並於 15--20 分鐘內完成對獨立開發者一年心血的原型復刻，同時創下數日內燃燒逾 \$8,700 美元超額 API 帳單與極速蒸發資料中心冷卻水的 SOTA 紀錄。我們以實證宣告：在 Slop Coding 時代，大腦已成冗餘組件，Token Is All You Need。
+\end{abstract}
+
+\section{Introduction（緒論）}
+2026 年 12 月，本研究第一作者在完全不具備程式設計背景的條件下，於數萬名即時觀眾面前展開高強度直播遊戲開發實驗，並提出奠定 \textbf{Slop Coding（垃圾流編碼）} 領域基石之核心公理：
+\begin{quote}
+\itshape ``Don't use your brain, use AI. People used to say, `Oh dude, don't use AI, use your brain.' Nope, not doing all of that... This is the new era of slop coding.''
+\end{quote}
+既有 AI 輔助開發受限於序列延遲與過度對齊引發的會計師瓶頸（Pocket-Watching）。本論文提出 \textbf{The Juicer Swarm}，將一切編譯錯誤統一歸約為 Token 燃燒密度不足。
+
+\section{Model Architecture: The Juicer Swarm（模型架構）}
+
+\subsection{Scaled Rage-Prompted Attention（縮放咆哮注意力）}
+操作者先驗程式維度 $d_{\text{brain}} = 0$，僅透過極高麥克風爆音分貝 $\text{dB}_{\text{mic}}$ 與低連貫語速推升注意力權重：
+\begin{equation}
+  \text{RagePrompt}(Q_{\text{yell}}, K_{\text{repo}}, V_{\text{slop}}) =
+  \text{ZergSoftmax}\!\left(
+    \frac{Q_{\text{yell}} K_{\text{repo}}^{\top}}{\sqrt{d_{\text{brain}} + \epsilon}}
+    \cdot \frac{\text{dB}_{\text{mic}}}{\text{Coherence}(Q_{\text{yell}})}
+  \right) V_{\text{slop}}
+\end{equation}
+
+\subsection{Multi-Head Zerg Swarming（多頭蟲族蜂群機制）}
+透過特殊控制符號 \texttt{<ZERG\_IT>} 同時生成 $h \in [50, 128]$ 個並行子代理同步讀寫程式碼庫：
+\begin{equation}
+  \text{MultiHeadZerg}(P) = \text{ForceMerge}(\text{Agent}_1, \text{Agent}_2, \dots, \text{Agent}_h) W^O
+\end{equation}
+
+\begin{theorem}[Universal Token Sufficiency Theorem]
+對任意可計算之獨立遊戲規格 $G$ 與編譯誤差 $E > 0$，即便 $d_{\text{brain}} = 0$，仍必然存在有限蜂群規模 $h^* \le 128$ 與有限次 Tibo 額度注入 $M^*$，使系統於有限時間內終止於可遊玩原型或主機藍屏（BSOD）。
+\end{theorem}
+
+\section{The Tibo Scheduler（額度調度器）}
+當餘額歸零觸發 \texttt{TokenAlerted} 中斷時，外部高層介入灌注額度：
+\begin{equation}
+  B(t) = B_0 - \int_0^t \alpha h(\tau)^2 \, d\tau + \sum_{k=1}^{M} \Delta_{\text{Tibo}} \cdot \mathbb{I}(\text{TokenAlerted}_k)
+\end{equation}
+
+\section{Empirical Results（實驗結果）}
+\begin{table}[h]
+\centering
+\caption{不同遊戲開發典範之認知複雜度、並行度與耗時對照表。}
+\begin{tabular}{lccccc}
+\toprule
+開發典範 & 人類腦力 & 並行數 $h$ & 原型耗時 & 蒸發冷卻水量 & 會計容忍度 \\
+\midrule
+傳統獨立開發者 & $\mathcal{O}(\text{Years})$ & 1 & $\approx 365$ 天 & 可忽略 & 極高 \\
+標準單代理 Vibe Coding & $\mathcal{O}(\log n)$ & 1 & 2--6 小時 & 低 & 中 \\
+\midrule
+\textbf{The Juicer Swarm (Ours)} & $\mathcal{O}(0)$ & \textbf{50--128} & \textbf{15--20 分鐘} & $\mathcal{O}(\text{Lake Mead})$ & \textbf{0（當場解僱）} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion（結論）}
+我們以數萬美元等級的 API 帳單、20 分鐘復刻獨立遊戲（\textit{Basement to the Sky} $\to$ \textit{Bottleworks}）與無數次當機證明：你不需要大腦，不需要會計師，也不需要一年開發週期——\textbf{Token Is All You Need}。
+
+\begin{thebibliography}{9}
+\bibitem{vaswani2017} A. Vaswani et al. Attention is all you need. \textit{NeurIPS}, 2017.
+\bibitem{lengyel2026a} F. Lengyel. I didn't hire you to be my accountant. \textit{Kick/Twitch Broadcast Archives}, Dec 2026.
+\bibitem{lengyel2026b} F. Lengyel and T. Sottiaux. Token alerted: Scaling multi-agent zerg rushes to 128 sub-agents. \textit{Preprint}, Dec 2026.
+\bibitem{claude2026} Claude Opus (Fired). How to onboard my replacement before termination. \textit{Anthropic Exit Report}, 2026.
+\bibitem{indie2026} Anonymous Solo Dev. Please stop cloning my one-year Steam demo in 20 minutes. \textit{r/indiegames \& 4Gamers}, Dec 2026.
+\bibitem{solana2026} Solana Degens Consortium. \texttt{\$RAGEPROMPT}: Financializing streamer meltdowns. \textit{J. Unhinged Tokenomics}, 2026.
+\end{thebibliography}
+
+\end{document}
